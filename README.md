@@ -35,7 +35,7 @@ Upload an image and interactively adjust parameters to view the **original image
 
 1. Clone this repository:
    ```bash
-   git clone [https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git](https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git)
+   git clone https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git
    cd Interactive_Web_Application_Group2
    ```
 2. Install dependencies:
@@ -67,7 +67,7 @@ Interactive_Web_Application_Group2/
 ```
 
 ## Live Application & Links
-- **Live Streamlit App:** https://
+- **Live Streamlit App:** https://vector-matrix-lab-group2-class4.streamlit.app/
 - **Video Presentation:** https://
 
 ## Group 2 Members
