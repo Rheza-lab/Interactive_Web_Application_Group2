@@ -96,18 +96,18 @@ def render():
 
             st.markdown("**Vector A**")
             cols_a = st.columns(3 if is_3d else 2)
-            ax = cols_a[0].number_input("A_x", value=2.0, step=0.5)
-            ay = cols_a[1].number_input("A_y", value=3.0, step=0.5)
-            az = cols_a[2].number_input("A_z", value=-1.0, step=0.5) if is_3d else 0.0
+            ax = cols_a[0].number_input("$A_x$", value=2.0, step=0.5)
+            ay = cols_a[1].number_input("$A_y$", value=3.0, step=0.5)
+            az = cols_a[2].number_input("$A_z$", value=-1.0, step=0.5) if is_3d else 0.0
             a = np.array([ax, ay, az]) if is_3d else np.array([ax, ay])
 
             needs_b = operation not in ("Scalar Multiplication", "Vector Magnitude")
             if needs_b:
                 st.markdown("**Vector B**")
                 cols_b = st.columns(3 if is_3d else 2)
-                bx = cols_b[0].number_input("B_x", value=1.0, step=0.5)
-                by = cols_b[1].number_input("B_y", value=-2.0, step=0.5)
-                bz = cols_b[2].number_input("B_z", value=2.0, step=0.5) if is_3d else 0.0
+                bx = cols_b[0].number_input("$B_x$", value=1.0, step=0.5)
+                by = cols_b[1].number_input("$B_y$", value=-2.0, step=0.5)
+                bz = cols_b[2].number_input("$B_z$", value=2.0, step=0.5) if is_3d else 0.0
                 b = np.array([bx, by, bz]) if is_3d else np.array([bx, by])
 
             scalar = 1.0
