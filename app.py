@@ -1,87 +1,94 @@
-import base64
-import os
-import re
+from pathlib import Path
 import streamlit as st
-import streamlit.components.v1 as components
+
+from modules import overview, transformations, vectors
 
 st.set_page_config(
     page_title="Linear Algebra Lab — Group 2",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
-# Remove Streamlit chrome so index.html fills the screen
+BASE_DIR = Path(__file__).resolve().parent
+
+
+def load_css() -> None:
+    css_path = BASE_DIR / "assets" / "style.css"
+    if css_path.exists():
+        st.markdown(
+            f"<style>{css_path.read_text(encoding='utf-8')}</style>",
+            unsafe_allow_html=True,
+        )
+
+
+load_css()
+
+
+PAGES = [
+    "Overview",
+    "Vector Operations",
+    "Geometric Transformations",
+]
+
+if "page" not in st.session_state or st.session_state["page"] not in PAGES:
+    st.session_state["page"] = "Overview"
+
+
+with st.sidebar:
+    st.markdown("### Linear Algebra Lab")
+    st.caption("Group 2 · President University")
+    st.markdown('<hr class="divider">', unsafe_allow_html=True)
+
+    selected_page = st.radio(
+        "Navigation",
+        options=PAGES,
+        index=PAGES.index(st.session_state["page"]),
+        label_visibility="collapsed",
+    )
+
+    if selected_page != st.session_state["page"]:
+        st.session_state["page"] = selected_page
+        st.rerun()
+
+    st.markdown('<hr class="divider">', unsafe_allow_html=True)
+    st.caption("Interactive 2D/3D Vectors & Matrix Transformations")
+
+
+current_page = st.session_state["page"]
+
+if current_page == "Overview":
+    overview.render()
+elif current_page == "Vector Operations":
+    vectors.render()
+elif current_page == "Geometric Transformations":
+    transformations.render()
+
 st.markdown(
     """
-    <style>
-        #MainMenu, header, footer { visibility: hidden; height: 0; }
-        .block-container { padding: 0 !important; max-width: 100% !important; }
-        iframe { display: block; border: none; }
-    </style>
+    <div style="
+        margin-top: 48px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: #64748b;
+    ">
+        <div>
+            <strong>Linear Algebra Lab — Group 2</strong> · Industrial Engineering, President University
+        </div>
+        <div>
+            Built with Streamlit ·
+            <a href="https://github.com/Rheza-lab/Interactive_Web_Application_Group2"
+               target="_blank"
+               style="color: #1d4ed8; text-decoration: none; font-weight: 500;">
+                GitHub Repository
+            </a>
+            · © 2026
+        </div>
+    </div>
     """,
     unsafe_allow_html=True,
 )
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
-def img_to_data_uri(base_name: str) -> str | None:
-    """Find an image by base name in the repo root or assets/ across .jpg, .jpeg, and .png."""
-    target = base_name.lower()
-    for folder in (BASE_DIR, os.path.join(BASE_DIR, "assets")):
-        if not os.path.isdir(folder):
-            continue
-        for fname in os.listdir(folder):
-            name, ext = os.path.splitext(fname)
-            if name.lower() == target and ext.lower() in (".jpg", ".jpeg", ".png"):
-                path = os.path.join(folder, fname)
-                mime = "image/png" if ext.lower() == ".png" else "image/jpeg"
-                with open(path, "rb") as img_file:
-                    encoded = base64.b64encode(img_file.read()).decode("utf-8")
-                return f"data:{mime};base64,{encoded}"
-    return None
-
-
-html_path = os.path.join(BASE_DIR, "index.html")
-with open(html_path, "r", encoding="utf-8") as f:
-    html_code = f.read()
-
-# 1. Inject President University logo (checks logo_pu.jpg / .jpeg / .png)
-logo_uri = img_to_data_uri("logo_pu")
-if logo_uri:
-    logo_html = (
-        f'<img src="{logo_uri}" alt="President University" '
-        'style="width:74px; margin-bottom:10px; display:block;">\n  '
-        '<div class="brand-title">President University</div>'
-    )
-    html_code = re.sub(
-        r'<div\s+class="brand-title">\s*President University\s*</div>',
-        logo_html,
-        html_code,
-        count=1,
-    )
-
-# 2. Replace initials placeholders with real member photos
-member_photos = {
-    "AA": "affan",
-    "KA": "kevin",
-    "RR": "rheza",
-    "YH": "yuanchao",
-}
-
-for initials, base_name in member_photos.items():
-    uri = img_to_data_uri(base_name)
-    if uri:
-        photo_html = (
-            f'<img src="{uri}" alt="{base_name}" '
-            'style="width:100%; aspect-ratio:3/4; object-fit:cover; '
-            'border-radius:4px; border:1px solid #dde2e7; display:block;">'
-        )
-        html_code = re.sub(
-            rf'<div[^>]*class="[^"]*avatar[^"]*"[^>]*>\s*{initials}\s*</div>',
-            photo_html,
-            html_code,
-            count=1,
-        )
-
-components.html(html_code, height=950, scrolling=True)

@@ -68,8 +68,8 @@ def render():
             st.markdown(
                 "| No. | Student ID | Full Name |\n"
                 "| :---: | :--- | :--- |\n"
-                "| 1 | - | Yuanchao Hu |\n"
-                "| 2 | - | Rheza Revaldo |\n"
-                "| 3 | - | Kevin Amadeus Rizqi |\n"
-                "| 4 | - | Affan Al Ghifari Abdi |"
+                "| 1 | 003202500040 | Yuanchao Hu |\n"
+                "| 2 | 004202500006 | Rheza Revaldo |\n"
+                "| 3 | 004202500066 | Kevin Amadeus Rizqi |\n"
+                "| 4 | 004202500132 | Affan Al Ghifari Abdi |"
             )

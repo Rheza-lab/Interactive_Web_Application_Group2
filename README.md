@@ -35,7 +35,7 @@ Upload an image and interactively adjust parameters to view the **original image
 
 1. Clone this repository:
    ```bash
-   git clone [https://github.com/](https://github.com/)<username>/Interactive_Web_Application_Group2.git
+   git clone [https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git](https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git)
    cd Interactive_Web_Application_Group2
    ```
 2. Install dependencies:
@@ -67,8 +67,8 @@ Interactive_Web_Application_Group2/
 ```
 
 ## Live Application & Links
-- **Live Streamlit App:** https://your-app-name.streamlit.app
-- **Video Presentation:** https://your-video-link
+- **Live Streamlit App:** https://
+- **Video Presentation:** https://
 
 ## Group 2 Members
 | No. | Student ID | Full Name |
