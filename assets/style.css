@@ -1,0 +1,334 @@
+/* ==========================================================================
+   assets/style.css — Linear Algebra Lab (Group 2)
+   Palette: Alabaster Pure (Light)
+   Strict compliance: No glassmorphism, no gradients, no bounce/scale/translateX,
+   no nested cards, max 6–10px radius, max 0 2px 8px shadow, single sans-serif.
+   ========================================================================== */
+
+:root {
+  /* Palette: Alabaster Pure */
+  --background: #fcfcfc;
+  --surface: #ffffff;
+  --primary: #1d4ed8;
+  --secondary: #2563eb;
+  --accent: #dc2626;
+  --text: #1e293b;
+
+  /* Derived neutrals & rings */
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --surface-hover: #f1f5f9;
+  --ring: #2563eb;
+
+  /* Spacing & radius (6–10px max, no pill buttons everywhere) */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --pad-page: 28px;
+  --transition: 150ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   Base & Typography (single system sans-serif family, no serif mixing)
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+.stApp {
+  background-color: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Hide Streamlit chrome cleanly */
+#MainMenu,
+header,
+footer {
+  visibility: hidden;
+  height: 0;
+}
+
+.block-container {
+  padding: var(--pad-page) !important;
+  max-width: 1200px !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 1.65rem;
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+p {
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+
+.text-muted {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar (Fixed, solid bg, 1px border-right — NOT floating/detached)
+   -------------------------------------------------------------------------- */
+section[data-testid="stSidebar"] {
+  background-color: var(--surface) !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+section[data-testid="stSidebar"] > div {
+  padding: 24px 16px !important;
+}
+
+/* Sidebar nav links: background color change ONLY (no translateX) */
+.nav-link {
+  display: block;
+  padding: 9px 12px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.93rem;
+  transition: background-color var(--transition);
+}
+
+.nav-link:hover {
+  background-color: var(--surface-hover);
+}
+
+.nav-link.active {
+  background-color: var(--surface-hover);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces & Dividers (flat solid bg, 1px border, no nested cards)
+   -------------------------------------------------------------------------- */
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons (6–10px radius, solid or outlined, NO gradients, NO glow/scale)
+   -------------------------------------------------------------------------- */
+.stButton > button,
+.btn {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  font-weight: 500 !important;
+  font-size: 0.92rem !important;
+  padding: 8px 16px !important;
+  box-shadow: none !important;
+  transition: background-color var(--transition), border-color var(--transition) !important;
+}
+
+.stButton > button:hover,
+.btn:hover {
+  background-color: var(--surface-hover) !important;
+  border-color: var(--text-muted) !important;
+}
+
+.stButton > button[kind="primary"],
+.btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+.stButton > button[kind="primary"]:hover,
+.btn-primary:hover {
+  background-color: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+}
+
+.btn-danger {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs & Labels (label always above, crisp outline ring on focus)
+   -------------------------------------------------------------------------- */
+label,
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea,
+.stTextInput input,
+.stNumberInput input {
+  width: 100%;
+  min-height: 40px;
+  font-size: 16px; /* Prevents iOS Safari auto-zoom */
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  box-shadow: none;
+  transition: border-color var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 1px !important;
+  border-color: var(--ring) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs (underline/border indicator only — no sliding pill)
+   -------------------------------------------------------------------------- */
+.stTabs [data-baseweb="tab-list"] {
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+
+.stTabs [data-baseweb="tab"] {
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  padding: 10px 4px !important;
+  border-bottom: 2px solid transparent !important;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.stTabs [aria-selected="true"] {
+  color: var(--primary) !important;
+  border-bottom-color: var(--primary) !important;
+  font-weight: 600 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tables (clean rows, subtle hover, NO zebra stripes)
+   -------------------------------------------------------------------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+th {
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--background);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background-color: var(--surface-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Inline Badges (simple, no ::before dots)
+   -------------------------------------------------------------------------- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.badge-primary {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: var(--primary);
+}
+
+.badge-accent {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Mobile & iOS Safari)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .block-container {
+    padding: 16px !important;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+}

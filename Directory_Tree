@@ -1,0 +1,15 @@
+Interactive_Web_Application_Group2/
+├── .streamlit/
+│   └── config.toml             # Mengunci tema warna (light mode, mist-blue & royal blue)
+├── modules/
+│   ├── __init__.py             # File kosong agar folder 'modules' terbaca sebagai package Python
+│   ├── overview.py             # Halaman Home / Overview (ringkasan, quick start, tabel tim)
+│   ├── vectors.py              # Logic + UI 8 operasi vektor & grafik Plotly 2D/3D
+│   └── transformations.py      # Logic + UI upload gambar, 5 matriks transformasi & tampilan LaTeX
+├── assets/
+│   ├── style.css               # Custom CSS minimal (tonal layering, rounded card, font, tanpa border kaku)
+│   └── sample_image.png        # Gambar contoh bawaan (opsional, biar langsung bisa dites tanpa upload)
+├── app.py                      # File utama (routing sidebar 3 menu & load style.css)
+├── requirements.txt            # Daftar library Python untuk server Streamlit Cloud
+├── .gitignore                  # Mencegah folder cache/venv ikut ter-upload ke GitHub
+└── README.md                   # Deskripsi singkat proyek, cara menjalankan, dan link live app
