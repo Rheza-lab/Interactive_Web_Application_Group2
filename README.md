@@ -73,7 +73,7 @@ Interactive_Web_Application_Group2/
 ## Group 2 Members
 | No. | Student ID | Full Name |
 | :---: | :--- | :--- |
-| 1 | 003202500040 | Yuan Chao Hu |
-| 2 | 004202500006 | Rheza Revaldo |
-| 3 | 004202500066 | Kevin Amadeus Rizqi |
-| 4 | 004202500132 | Affan Al Ghifari Abdi |
+| 1 | 004202500132 | Affan Al Ghifari Abdi |
+| 2 | 003202500040 | Yuan Chao Hu |
+| 3 | 004202500006 | Rheza Revaldo |
+| 4 | 004202500066 | Kevin Amadeus Rizqi |
