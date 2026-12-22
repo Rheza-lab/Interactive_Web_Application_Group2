@@ -1,12 +1,13 @@
 from pathlib import Path
 import streamlit as st
+import streamlit.components.v1 as components
 
 from modules import overview, transformations, vectors
 
 st.set_page_config(
     page_title="Linear Algebra Lab — Group 2",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -20,42 +21,118 @@ def load_css() -> None:
             unsafe_allow_html=True,
         )
 
-
 load_css()
 
-
-PAGES = [
-    "Overview",
-    "Vector Operations",
-    "Geometric Transformations",
-]
+PAGES = {
+    "Overview": ":material/home:",
+    "Vector Operations": ":material/north_east:",
+    "Geometric Transformations": ":material/transform:",
+}
 
 if "page" not in st.session_state or st.session_state["page"] not in PAGES:
     st.session_state["page"] = "Overview"
 
-
-with st.sidebar:
-    st.markdown("### Linear Algebra Lab")
-    st.caption("Group 2 · President University")
-    st.markdown('<hr class="divider">', unsafe_allow_html=True)
-
-    selected_page = st.radio(
-        "Navigation",
-        options=PAGES,
-        index=PAGES.index(st.session_state["page"]),
-        label_visibility="collapsed",
+with st.container():
+    # Desktop & Tablet (tetap persis seperti awal)
+    brand_col, spacer_col, n1, n2, n3 = st.columns(
+        [1.8, 0.8, 0.9, 1.25, 1.5],
+        vertical_alignment="center",
     )
 
-    if selected_page != st.session_state["page"]:
-        st.session_state["page"] = selected_page
-        st.rerun()
+    with brand_col:
+        st.markdown(
+            '<div class="top-brand desktop-nav-marker">Linear Algebra <span>Lab</span></div>',
+            unsafe_allow_html=True,
+        )
 
-    st.markdown('<hr class="divider">', unsafe_allow_html=True)
-    st.caption("Interactive 2D/3D Vectors & Matrix Transformations")
+    for col, (page_name, page_icon) in zip([n1, n2, n3], PAGES.items()):
+        with col:
+            is_active = st.session_state["page"] == page_name
+            if st.button(
+                page_name,
+                icon=page_icon,
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+                key=f"topnav_{page_name}",
+            ):
+                st.session_state["page"] = page_name
+                st.rerun()
 
+    # Mobile saja (<= 768px): 1 baris Brand + More popover
+    m_brand, m_more = st.columns([2.4, 1], vertical_alignment="center")
 
+    with m_brand:
+        st.markdown(
+            '<div class="top-brand-mobile mobile-nav-marker">Linear Algebra <span>Lab</span></div>',
+            unsafe_allow_html=True,
+        )
+
+    with m_more:
+        with st.popover("More"):
+            for page_name, page_icon in PAGES.items():
+                is_active = st.session_state["page"] == page_name
+                if st.button(
+                    page_name,
+                    icon=page_icon,
+                    type="primary" if is_active else "secondary",
+                    use_container_width=True,
+                    key=f"mob_more_{page_name}",
+                ):
+                    st.session_state["page"] = page_name
+                    st.rerun()
+                    
 current_page = st.session_state["page"]
+components.html(
+    """
+    <script>
+      (function () {
+        const doc = window.parent.document;
 
+        function getNav() {
+          const isMobile = window.parent.innerWidth <= 768;
+          const selector = isMobile ? '.mobile-nav-marker' : '.desktop-nav-marker';
+          return Array.from(
+            doc.querySelectorAll('div[data-testid="stHorizontalBlock"]')
+          ).find((el) => el.querySelector(selector));
+        }
+
+        function getScrollTop(target) {
+          const candidates = [
+            target && typeof target.scrollTop === 'number' ? target.scrollTop : 0,
+            doc.querySelector('section[data-testid="stMain"]')?.scrollTop || 0,
+            doc.querySelector('[data-testid="stAppViewContainer"]')?.scrollTop || 0,
+            doc.querySelector('section.main')?.scrollTop || 0,
+            window.parent.scrollY || 0,
+            doc.documentElement?.scrollTop || 0,
+            doc.body?.scrollTop || 0,
+          ];
+          return Math.max(...candidates);
+        }
+
+        function updateNav(e) {
+          const nav = getNav();
+          if (!nav) return;
+          const scrolled = getScrollTop(e?.target) > 20;
+          nav.classList.toggle('nav-scrolled', scrolled);
+        }
+
+        if (window.parent.__navScrollHandler) {
+          doc.removeEventListener('scroll', window.parent.__navScrollHandler, true);
+          window.parent.removeEventListener('scroll', window.parent.__navScrollHandler);
+        }
+
+        window.parent.__navScrollHandler = updateNav;
+        doc.addEventListener('scroll', updateNav, { capture: true, passive: true });
+        window.parent.addEventListener('scroll', updateNav, { passive: true });
+        updateNav();
+      })();
+    </script>
+    """,
+    height=0,
+)
+
+if current_page != "Overview":
+    st.markdown('<span class="workspace-mode-marker"></span>', unsafe_allow_html=True)
 if current_page == "Overview":
     overview.render()
 elif current_page == "Vector Operations":

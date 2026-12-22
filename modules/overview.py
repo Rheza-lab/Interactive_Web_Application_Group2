@@ -1,75 +1,305 @@
+import numpy as np
+import plotly.graph_objects as go
 import streamlit as st
 
 
-def render():
-    st.title("Linear Algebra Interactive Workspace")
-    st.caption(
-        "Compute and visualize 2D/3D vector operations and matrix-based "
-        "geometric image transformations."
+def _hero_wave_vector_plot() -> go.Figure:
+    """Visualisasi hero bergaya Desmos: kurva & vektor transformasi."""
+    t = np.linspace(0, 2 * np.pi, 180)
+    fig = go.Figure()
+
+    # Gelombang bayangan bergaya Desmos
+    for phase, alpha in zip([0.0, 0.35, 0.7, 1.05], [1.0, 0.45, 0.25, 0.14]):
+        y = np.sin(t + phase) * 1.4
+        fig.add_trace(
+            go.Scatter(
+                x=t,
+                y=y,
+                mode="lines",
+                line=dict(color=f"rgba(26, 115, 232, {alpha})", width=3 if phase == 0 else 2),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+    # Satu vektor basis yang menonjol
+    fig.add_trace(
+        go.Scatter(
+            x=[0, 2.2],
+            y=[0, 1.15],
+            mode="lines+markers+text",
+            line=dict(color="#15803d", width=3.5),
+            marker=dict(size=[5, 11], color="#15803d"),
+            text=["", "v(2.2, 1.15)"],
+            textposition="top right",
+            hovertemplate="Vector v: (2.2, 1.15)<extra></extra>",
+            showlegend=False,
+        )
     )
 
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    fig.update_layout(
+        height=300,
+        margin=dict(l=10, r=10, t=10, b=10),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        xaxis=dict(range=[-0.4, 6.6], zeroline=True, zerolinecolor="#64748B", gridcolor="#E2E8F0", showticklabels=False),
+        yaxis=dict(range=[-2.1, 2.1], zeroline=True, zerolinecolor="#64748B", gridcolor="#E2E8F0", showticklabels=False),
+    )
+    return fig
 
-    col1, col2 = st.columns(2, gap="large")
 
-    with col1:
-        with st.container(border=True):
-            st.subheader("Vector Operations")
-            st.write("Interactive arithmetic and 2D/3D Plotly visualizations.")
-            c1, c2 = st.columns(2)
-            with c1:
-                st.markdown(
-                    "- Vector Addition\n"
-                    "- Vector Subtraction\n"
-                    "- Scalar Multiplication\n"
-                    "- Dot Product"
+def _showcase_vector_plot(angle_deg: int) -> go.Figure:
+    """Showcase interaktif Vector Addition bergaya Desmos."""
+    theta = np.radians(angle_deg)
+    a = np.array([2.4, 1.4])
+    b = np.array([2.2 * np.cos(theta), 2.2 * np.sin(theta)])
+    res = a + b
+
+    fig = go.Figure()
+    items = [
+        ("A", a, "#1A73E8", "solid"),
+        ("B", b, "#15803D", "solid"),
+        ("A + B", res, "#DC2626", "dash"),
+    ]
+    for name, vec, color, dash in items:
+        fig.add_trace(
+            go.Scatter(
+                x=[0, vec[0]],
+                y=[0, vec[1]],
+                mode="lines+markers+text",
+                line=dict(color=color, width=3.2, dash=dash),
+                marker=dict(size=[5, 10]),
+                text=["", name],
+                textposition="top center",
+                hovertemplate=f"{name}: ({vec[0]:.2f}, {vec[1]:.2f})<extra></extra>",
+                showlegend=False,
+            )
+        )
+
+    fig.update_layout(
+        height=290,
+        margin=dict(l=12, r=12, t=12, b=12),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        xaxis=dict(range=[-3.5, 5.2], zeroline=True, zerolinecolor="#94A3B8", gridcolor="#E2E8F0", showticklabels=False),
+        yaxis=dict(range=[-3.0, 4.2], zeroline=True, zerolinecolor="#94A3B8", gridcolor="#E2E8F0", showticklabels=False, scaleanchor="x"),
+    )
+    return fig
+
+
+def _showcase_transform_plot(rot_deg: int) -> go.Figure:
+    """Showcase interaktif rotasi matriks 2D bergaya Desmos."""
+    pentagon_angles = np.linspace(0, 2 * np.pi, 6)
+    base = np.vstack([1.45 * np.cos(pentagon_angles), 1.45 * np.sin(pentagon_angles)])
+
+    fig = go.Figure()
+    # Pola iteratif seperti Desmos Geometry
+    for i in range(4):
+        ang = np.radians(rot_deg + i * 16)
+        scale = 0.80 ** i
+        rot = scale * np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
+        pts = rot @ base
+        alpha = 0.24 - i * 0.04
+        fig.add_trace(
+            go.Scatter(
+                x=pts[0],
+                y=pts[1],
+                mode="lines",
+                fill="toself",
+                fillcolor=f"rgba(107, 76, 230, {alpha})",
+                line=dict(color="#5B21B6" if i == 0 else "#7C3AED", width=2.5 if i == 0 else 1.5),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+    fig.update_layout(
+        height=290,
+        margin=dict(l=12, r=12, t=12, b=12),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        xaxis=dict(range=[-2.0, 2.0], zeroline=True, zerolinecolor="#94A3B8", gridcolor="#E2E8F0", showticklabels=False),
+        yaxis=dict(range=[-2.0, 2.0], zeroline=True, zerolinecolor="#94A3B8", gridcolor="#E2E8F0", showticklabels=False, scaleanchor="x"),
+    )
+    return fig
+
+
+def render():
+    # --- 1. HERO SECTION (Desmos Deep-Blue Wave Banner) ---
+    with st.container():
+        st.markdown('<span class="hero-blue-marker"></span>', unsafe_allow_html=True)
+        hero_left, hero_right = st.columns([1.1, 1.2], gap="large", vertical_alignment="center")
+
+        with hero_left:
+            st.markdown('<div class="desmos-eyebrow-dark">Linear Algebra Lab · Group 2</div>', unsafe_allow_html=True)
+            st.markdown('<h1 class="desmos-hero-title-dark">Interactive math,<br>visualized clearly.</h1>', unsafe_allow_html=True)
+            st.markdown(
+                '<p class="desmos-subtitle-dark">Explore 2D/3D vector arithmetic and matrix-based geometric image transformations with live plots and exact LaTeX notation.</p>',
+                unsafe_allow_html=True,
+            )
+            c_btn1, c_btn2 = st.columns([1.15, 1], gap="small")
+            with c_btn1:
+                if st.button("Open Vector Lab", type="primary", use_container_width=True, key="hero_vec"):
+                    st.session_state["page"] = "Vector Operations"
+                    st.rerun()
+            with c_btn2:
+                if st.button("Try Transformations", use_container_width=True, key="hero_trf"):
+                    st.session_state["page"] = "Geometric Transformations"
+                    st.rerun()
+
+        with hero_right:
+            with st.container(border=True, key="hero_plot_card"):
+                if st.button(
+                    "",
+                    icon=":material/open_in_new:",
+                    help="Open in Vector Operations",
+                    key="hero_plot_open",
+                ):
+                    st.session_state["page"] = "Vector Operations"
+                    st.rerun()
+
+                st.plotly_chart(
+                    _hero_wave_vector_plot(),
+                    use_container_width=True,
+                    config={"displayModeBar": False},
                 )
-            with c2:
-                st.markdown(
-                    "- Cross Product (3D)\n"
-                    "- Vector Magnitude\n"
-                    "- Angle Between Vectors\n"
-                    "- Vector Projection"
-                )
-            if st.button("Open Vector Operations", type="primary"):
+
+    
+    st.markdown(
+        """
+        <div class="hero-wave-wrap" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,78 C160,128 300,32 480,62 C680,96 820,18 1040,56 C1220,88 1340,26 1440,12 L1440,120 L0,120 Z" fill="#ffffff"/>
+            </svg>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    
+    st.markdown('<div class="desmos-strip-title">Explore all tools in this workspace</div>', unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="desmos-tool-strip">
+            <span class="desmos-tool-pill">Vector Addition</span>
+            <span class="desmos-tool-pill">Subtraction</span>
+            <span class="desmos-tool-pill">Dot Product</span>
+            <span class="desmos-tool-pill">Cross Product (3D)</span>
+            <span class="desmos-tool-pill">Projection</span>
+            <span class="desmos-tool-pill">Rotation</span>
+            <span class="desmos-tool-pill">Scaling</span>
+            <span class="desmos-tool-pill">Reflection</span>
+            <span class="desmos-tool-pill">Shearing</span>
+            <span class="desmos-tool-pill">Translation</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    
+    with st.container():
+        st.markdown('<span class="band-blue-marker"></span>', unsafe_allow_html=True)
+        v_left, v_right = st.columns([1, 1.25], gap="large", vertical_alignment="center")
+        with v_left:
+            st.markdown(
+                '<h2 class="desmos-section-title">Compute and visualize<br>vectors in 2D &amp; 3D.</h2>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                '<p class="desmos-subtitle">Calculate addition, subtraction, dot &amp; cross products, magnitude, angle, and projection—updated instantaneously alongside LaTeX equations.</p>',
+                unsafe_allow_html=True,
+            )
+            demo_vec_angle = st.slider(
+                "Try rotating Vector B (°)",
+                min_value=-180,
+                max_value=180,
+                value=35,
+                step=5,
+                key="demo_vec_slider",
+            )
+            if st.button("Open Vector Operations", type="primary", key="showcase_vec_btn"):
                 st.session_state["page"] = "Vector Operations"
                 st.rerun()
 
-    with col2:
-        with st.container(border=True):
-            st.subheader("Geometric Transformations")
-            st.write("Upload an image and apply 2D matrix transformations.")
+        with v_right:
+            with st.container(border=True):
+                st.plotly_chart(_showcase_vector_plot(demo_vec_angle), use_container_width=True, config={"displayModeBar": False})
+                st.markdown('<div class="desmos-plot-caption">Drag the slider on the left to watch A + B update live</div>', unsafe_allow_html=True)
+
+        st.markdown("<div style='height: 48px;'></div>", unsafe_allow_html=True)
+        t_left, t_right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
+        with t_left:
+            with st.container(border=True):
+                st.plotly_chart(
+                    _showcase_transform_plot(st.session_state.get("demo_rot_slider", 18)),
+                    use_container_width=True,
+                    config={"displayModeBar": False},
+                )
+                st.markdown('<div class="desmos-plot-caption">Iterative 2×2 rotation &amp; scaling matrix preview</div>', unsafe_allow_html=True)
+
+        with t_right:
             st.markdown(
-                "- Rotation\n"
-                "- Scaling\n"
-                "- Reflection\n"
-                "- Shearing\n"
-                "- Translation"
+                '<h2 class="desmos-section-title">Reshape images with<br>2×2 matrix transformations.</h2>',
+                unsafe_allow_html=True,
             )
-            if st.button("Open Transformations"):
+            st.markdown(
+                '<p class="desmos-subtitle">Upload any PNG or JPG image and experiment with rotation, scaling, reflection, shearing, and translation with side-by-side comparisons.</p>',
+                unsafe_allow_html=True,
+            )
+            st.slider(
+                "Try matrix rotation angle (°)",
+                min_value=0,
+                max_value=360,
+                value=18,
+                step=3,
+                key="demo_rot_slider",
+            )
+            if st.button("Open Transformations", type="primary", key="showcase_trf_btn"):
                 st.session_state["page"] = "Geometric Transformations"
                 st.rerun()
 
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-
-    b1, b2 = st.columns(2, gap="large")
-    with b1:
-        with st.container(border=True):
-            st.subheader("Quick Start")
-            st.markdown(
-                "1. Choose a module from the sidebar navigation.\n"
-                "2. Enter vector components or upload an image.\n"
-                "3. Inspect exact values, LaTeX matrices, and interactive plots."
-            )
-
-    with b2:
-        with st.container(border=True):
-            st.subheader("Project Team — Group 2")
-            st.markdown(
-                "| No. | Student ID | Full Name |\n"
-                "| :---: | :--- | :--- |\n"
-                "| 1 | 003202500040 | Yuanchao Hu |\n"
-                "| 2 | 004202500006 | Rheza Revaldo |\n"
-                "| 3 | 004202500066 | Kevin Amadeus Rizqi |\n"
-                "| 4 | 004202500132 | Affan Al Ghifari Abdi |"
-            )
+    st.markdown(
+        """
+        <div class="section-band">
+            <h2 class="band-title">Quick Start &amp; Project Team</h2>
+            <div class="band-grid">
+                <div class="band-card">
+                    <div class="band-card-title">How to Use This Workspace</div>
+                    <ul class="check-list">
+                        <li><span class="check-icon">✓</span> Choose a module from the top menu bar or the buttons above.</li>
+                        <li><span class="check-icon">✓</span> Enter vector components, toggle 2D/3D, or drag the sliders.</li>
+                        <li><span class="check-icon">✓</span> Upload any PNG or JPG image to test 2×2 matrix transformations.</li>
+                        <li><span class="check-icon">✓</span> Inspect exact LaTeX matrices alongside live interactive plots.</li>
+                    </ul>
+                </div>
+                <div class="band-card">
+                    <div class="band-card-title">Project Team — Group 2</div>
+                    <div class="team-grid">
+                        <div class="team-card-clean" style="border-left-color:#d97706;">
+                            <div class="team-num">01</div>
+                            <div class="team-name">Affan Al Ghifari Abdi</div>
+                            <div class="team-id">004202500132</div>
+                        </div>
+                        <div class="team-card-clean" style="border-left-color:#2563eb;">
+                            <div class="team-num">02</div>
+                            <div class="team-name">Yuanchao Hu</div>
+                            <div class="team-id">003202500040</div>
+                        </div>
+                        <div class="team-card-clean" style="border-left-color:#16a34a;">
+                            <div class="team-num">03</div>
+                            <div class="team-name">Rheza Revaldo</div>
+                            <div class="team-id">004202500006</div>
+                        </div>
+                        <div class="team-card-clean" style="border-left-color:#7c3aed;">
+                            <div class="team-num">04</div>
+                            <div class="team-name">Kevin Amadeus Rizqi</div>
+                            <div class="team-id">004202500066</div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
