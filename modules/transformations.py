@@ -4,10 +4,45 @@ import numpy as np
 import streamlit as st
 from PIL import Image
 from utils.explanations import explain_transformation_2d, render_step_by_step
+from utils.i18n import get_lang
 from utils.share_link import load_shared_params, render_share_button
 import streamlit.components.v1 as components
 
 APP_BASE_URL = "https://vector-matrix-lab-group2-class4.streamlit.app/"
+
+TRANSFORM_LABELS_ID = {
+    "Rotation": "Rotasi",
+    "Scaling": "Skala (Scaling)",
+    "Reflection": "Refleksi",
+    "Shearing": "Geser (Shearing)",
+    "Translation": "Translasi",
+}
+
+PRESET_LABELS_ID = {
+    "90° Rotation": "Rotasi 90°",
+    "Horizontal Shear": "Geser Horizontal",
+    "Scale 1.5×": "Skala 1.5×",
+    "Mirror Y-axis": "Cermin Sumbu-Y",
+    "Reset (Identity)": "Reset (Identitas)",
+}
+
+AXIS_LABELS_ID = {
+    "X-axis (Vertical Flip)": "Sumbu-X (Balik Vertikal)",
+    "Y-axis (Horizontal Flip)": "Sumbu-Y (Balik Horizontal)",
+    "Origin": "Titik Asal (Origin)",
+}
+
+
+def _transform_label(name: str, is_id: bool) -> str:
+    return TRANSFORM_LABELS_ID.get(name, name) if is_id else name
+
+
+def _preset_label(name: str, is_id: bool) -> str:
+    return PRESET_LABELS_ID.get(name, name) if is_id else name
+
+
+def _axis_label(axis: str, is_id: bool) -> str:
+    return AXIS_LABELS_ID.get(axis, axis) if is_id else axis
 
 
 def _load_default_image():
@@ -39,7 +74,10 @@ def _apply_transform_preset(preset_name):
     for k, v in TRANSFORM_PRESETS[preset_name].items():
         st.session_state[k] = v
 
+
 def render():
+    is_id = get_lang() == "id"
+
     # Baca parameter dari URL (jika ada) hanya sekali saat halaman pertama dibuka
     if "tf_url_loaded" not in st.session_state:
         url_tf = load_shared_params({
@@ -58,14 +96,15 @@ def render():
                 st.session_state[k] = v
         st.session_state["tf_url_loaded"] = True
 
-    st.title("Geometric Transformations")
+    st.title("Transformasi Geometri" if is_id else "Geometric Transformations")
 
-    st.caption("Quick Presets")
+    st.caption("Preset Cepat" if is_id else "Quick Presets")
     preset_names = list(TRANSFORM_PRESETS.keys())
 
     st.pills(
-        "Quick Presets",
+        "Preset Cepat" if is_id else "Quick Presets",
         options=preset_names,
+        format_func=lambda x: _preset_label(x, is_id),
         label_visibility="collapsed",
         key="tf_preset_pills",
         on_change=_apply_transform_preset_from_select,
@@ -76,14 +115,18 @@ def render():
 
     with left:
         with st.container(border=True):
-            uploaded = st.file_uploader("Upload Image", type=["png", "jpg", "jpeg"])
+            uploaded = st.file_uploader(
+                "Unggah Gambar" if is_id else "Upload Image",
+                type=["png", "jpg", "jpeg"],
+            )
             img_pil = Image.open(uploaded).convert("RGB") if uploaded else _load_default_image()
             img_np = np.array(img_pil)
             h, w = img_np.shape[:2]
 
             transform = st.selectbox(
-                "Select Transformation",
+                "Pilih Transformasi" if is_id else "Select Transformation",
                 ["Rotation", "Scaling", "Reflection", "Shearing", "Translation"],
+                format_func=lambda x: _transform_label(x, is_id),
                 key="tr_type",
             )
 
@@ -94,12 +137,18 @@ def render():
             matrix_2x2 = None
 
             if transform == "Rotation":
-                angle = st.slider("Rotation Angle (degrees)", -180, 180, 45, key="tr_angle")
+                angle = st.slider(
+                    "Sudut Rotasi (derajat)" if is_id else "Rotation Angle (degrees)",
+                    -180,
+                    180,
+                    45,
+                    key="tr_angle",
+                )
                 rad = np.radians(angle)
                 c, s = np.cos(rad), np.sin(rad)
                 M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
                 transformed = cv2.warpAffine(img_np, M, (w, h), borderValue=border_val)
-                param_text = f"Angle (θ) = {angle}°"
+                param_text = f"Sudut (θ) = {angle}°" if is_id else f"Angle (θ) = {angle}°"
                 matrix_2x2 = np.array([[c, -s], [s, c]])
                 latex_matrix = (
                     rf"R = \begin{{bmatrix}} {c:.2f} & {-s:.2f} \\ "
@@ -107,8 +156,8 @@ def render():
                 )
 
             elif transform == "Scaling":
-                sx = st.slider("Scale X (sx)", 0.2, 2.5, 1.2, 0.1, key="tr_sx")
-                sy = st.slider("Scale Y (sy)", 0.2, 2.5, 1.0, 0.1, key="tr_sy")
+                sx = st.slider("Skala X (sx)" if is_id else "Scale X (sx)", 0.2, 2.5, 1.2, 0.1, key="tr_sx")
+                sy = st.slider("Skala Y (sy)" if is_id else "Scale Y (sy)", 0.2, 2.5, 1.0, 0.1, key="tr_sy")
                 M = np.float32([[sx, 0, 0], [0, sy, 0]])
                 new_w, new_h = max(1, int(w * sx)), max(1, int(h * sy))
                 transformed = cv2.resize(img_np, (new_w, new_h))
@@ -118,8 +167,9 @@ def render():
 
             elif transform == "Reflection":
                 axis = st.radio(
-                    "Reflection Axis",
+                    "Sumbu Refleksi" if is_id else "Reflection Axis",
                     ["X-axis (Vertical Flip)", "Y-axis (Horizontal Flip)", "Origin"],
+                    format_func=lambda x: _axis_label(x, is_id),
                     key="tr_axis",
                 )
                 if axis == "X-axis (Vertical Flip)":
@@ -134,11 +184,12 @@ def render():
                     transformed = cv2.flip(img_np, -1)
                     matrix_2x2 = np.array([[-1.0, 0.0], [0.0, -1.0]])
                     latex_matrix = r"M_o = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}"
-                param_text = f"Axis = {axis}"
+                axis_display = _axis_label(axis, is_id)
+                param_text = f"Sumbu = {axis_display}" if is_id else f"Axis = {axis_display}"
 
             elif transform == "Shearing":
-                shx = st.slider("Shear X (shx)", -1.0, 1.0, 0.3, 0.05, key="tr_shx")
-                shy = st.slider("Shear Y (shy)", -1.0, 1.0, 0.0, 0.05, key="tr_shy")
+                shx = st.slider("Geser X (shx)" if is_id else "Shear X (shx)", -1.0, 1.0, 0.3, 0.05, key="tr_shx")
+                shy = st.slider("Geser Y (shy)" if is_id else "Shear Y (shy)", -1.0, 1.0, 0.0, 0.05, key="tr_shy")
                 M = np.float32([[1, shx, 0], [shy, 1, 0]])
                 transformed = cv2.warpAffine(img_np, M, (w, h), borderValue=border_val)
                 param_text = f"shx = {shx:.2f}, shy = {shy:.2f}"
@@ -146,8 +197,8 @@ def render():
                 latex_matrix = rf"Sh = \begin{{bmatrix}} 1 & {shx:.2f} \\ {shy:.2f} & 1 \end{{bmatrix}}"
 
             elif transform == "Translation":
-                tx = st.slider("Translate X (px)", -w // 2, w // 2, 60, key="tr_tx")
-                ty = st.slider("Translate Y (px)", -h // 2, h // 2, 40, key="tr_ty")
+                tx = st.slider("Translasi X (px)" if is_id else "Translate X (px)", -w // 2, w // 2, 60, key="tr_tx")
+                ty = st.slider("Translasi Y (px)" if is_id else "Translate Y (px)", -h // 2, h // 2, 40, key="tr_ty")
                 M = np.float32([[1, 0, tx], [0, 1, ty]])
                 transformed = cv2.warpAffine(img_np, M, (w, h), borderValue=border_val)
                 param_text = f"tx = {tx} px, ty = {ty} px"
@@ -157,21 +208,26 @@ def render():
                 )
 
             st.divider()
-            st.markdown("**Mathematical Representation**")
+            st.markdown("**Representasi Matematis**" if is_id else "**Mathematical Representation**")
             st.write(param_text)
             st.latex(latex_matrix)
 
     with right:
         with st.container(border=True):
-            st.subheader("Image Comparison")
+            st.subheader("Perbandingan Gambar" if is_id else "Image Comparison")
             c1, c2 = st.columns(2, gap="medium")
             with c1:
-                st.markdown("**Original Image**")
+                st.markdown("**Gambar Asli**" if is_id else "**Original Image**")
                 st.image(img_np, use_container_width=True)
             with c2:
-                st.markdown(f"**Transformed ({transform})**")
+                tr_display = _transform_label(transform, is_id)
+                st.markdown(f"**Hasil ({tr_display})**" if is_id else f"**Transformed ({transform})**")
                 st.image(transformed, use_container_width=True)
-            st.caption(f"Original resolution: {w} × {h} px")
+            st.caption(
+                f"Resolusi asli: {w} × {h} px"
+                if is_id
+                else f"Original resolution: {w} × {h} px"
+            )
 
     if matrix_2x2 is not None:
         step_data = explain_transformation_2d(matrix_2x2)
@@ -187,10 +243,21 @@ def render():
         )
     else:
         with st.container(border=True):
-            st.markdown("**Go further** — Extended Calculations & Exports")
+            st.markdown(
+                "**Lebih lanjut** — Perhitungan Lanjutan & Ekspor"
+                if is_id
+                else "**Go further** — Extended Calculations & Exports"
+            )
             st.info(
-                f"Translation shifts every pixel by **({tx}, {ty}) px** "
-                "without changing the shape, size, or orientation of the image."
+                (
+                    f"Translasi menggeser setiap piksel sebesar **({tx}, {ty}) px** "
+                    "tanpa mengubah bentuk, ukuran, atau orientasi gambar."
+                )
+                if is_id
+                else (
+                    f"Translation shifts every pixel by **({tx}, {ty}) px** "
+                    "without changing the shape, size, or orientation of the image."
+                )
             )
 
     share_params = {"page": "Geometric Transformations", "tr_type": transform}
