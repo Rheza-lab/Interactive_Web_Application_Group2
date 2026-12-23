@@ -3,7 +3,7 @@ import streamlit as st
 LANG_OPTIONS = {"EN": "en", "ID": "id"}
 
 TRANSLATIONS = {
-    # Navigation & Global
+    
     "nav_overview": {"en": "Overview", "id": "Ringkasan"},
     "nav_vectors": {"en": "Vector Operations", "id": "Operasi Vektor"},
     "nav_transformations": {"en": "Geometric Transformations", "id": "Transformasi Geometri"},
@@ -16,7 +16,7 @@ TRANSLATIONS = {
     },
     "footer_built": {"en": "Built with Streamlit", "id": "Dibuat dengan Streamlit"},
 
-    # Practice Mode
+    
     "prac_title": {"en": "Practice Mode", "id": "Mode Latihan"},
     "prac_cfg_title": {"en": "Configure Your Practice Quiz", "id": "Atur Kuis Latihan"},
     "prac_cfg_desc": {
@@ -47,7 +47,7 @@ TRANSLATIONS = {
     "prac_retry": {"en": "Retry Same Setup", "id": "Ulangi Pengaturan Sama"},
     "prac_review": {"en": "Question Review & Explanations", "id": "Review Soal & Pembahasan"},
 
-    # Explanations / Go further
+    
     "gf_title": {"en": "Go further", "id": "Lebih lanjut"},
     "gf_sub": {
         "en": "Extended Calculations & Exports",
@@ -67,7 +67,7 @@ TRANSLATIONS = {
 
 
 def init_lang() -> None:
-    """Initialize language state from URL query params (default: en)."""
+    
     if "lang" not in st.session_state or st.session_state["lang"] not in ("en", "id"):
         url_lang = st.query_params.get("lang", "en").lower()
         st.session_state["lang"] = url_lang if url_lang in ("en", "id") else "en"
@@ -85,7 +85,7 @@ def set_lang(lang_code: str) -> None:
 
 
 def t(key: str, default: str = "") -> str:
-    """Translate a key using the active language."""
+    
     lang = get_lang()
     entry = TRANSLATIONS.get(key)
     if not entry:

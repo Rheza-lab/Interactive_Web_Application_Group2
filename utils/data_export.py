@@ -6,34 +6,34 @@ import streamlit as st
 
 
 def _clean_latex_for_word(latex: str) -> str:
-    """Clean single-line LaTeX so it converts cleanly in MS Word Equation (LaTeX mode)."""
+    
     if not latex:
         return ""
     s = latex.strip()
 
-    # Hapus baris komentar % dan wrapper aligned jika ada
+    
     s = "\n".join(line for line in s.splitlines() if not line.strip().startswith("%"))
     s = re.sub(r"\\begin\{aligned\}|\\end\{aligned\}", "", s)
 
-    # Normalisasi tanda ganda (+ - dan - -)
+    
     s = re.sub(r"\+\s*-\s*", "- ", s)
     s = re.sub(r"-\s*-\s*", "+ ", s)
 
-    # Rapikan perintah yang sering bermasalah di MS Word Equation
+    
     s = s.replace(r"\left", "").replace(r"\right", "")
     s = s.replace(r"\quad", " ").replace(r"\qquad", " ")
     s = s.replace(r"\operatorname{det}", r"\det")
     s = s.replace(r"\operatorname{proj}", r"\text{proj}")
     s = s.replace(r"\;", " ").replace(r"\,", " ").replace(r"\!", "")
 
-    # Pastikan satu baris agar parser LaTeX Word tidak gagal di matriks
+    
     s = re.sub(r"\s*\n\s*", " ", s)
     s = re.sub(r"\s{2,}", " ", s).strip()
     return s
 
 
 def _latex_to_plain(latex: str) -> str:
-    """Convert LaTeX to plain math text for JSON/CSV exports."""
+    
     if not latex:
         return ""
     s = _clean_latex_for_word(latex)
@@ -76,7 +76,7 @@ def _latex_to_plain(latex: str) -> str:
 
 
 def build_export_payload(data: dict, inputs: dict = None) -> tuple[str, str, str]:
-    """Generate clean LaTeX, JSON, and CSV strings from calculation data."""
+    
     title = data.get("title", "Calculation")
     formula_ltx = _clean_latex_for_word(data.get("formula_latex", ""))
     calc_ltx = _clean_latex_for_word(data.get("calc_latex", ""))
@@ -133,7 +133,7 @@ def build_export_payload(data: dict, inputs: dict = None) -> tuple[str, str, str
 
 
 def render_data_export(data: dict, inputs: dict = None) -> None:
-    """Render export expander with MS Word and Overleaf LaTeX blocks, JSON, and CSV."""
+    
     file_slug = data.get("title", "explanation").lower().replace(" ", "_").replace(":", "")
     latex_block, json_str, csv_str = build_export_payload(data, inputs=inputs)
 

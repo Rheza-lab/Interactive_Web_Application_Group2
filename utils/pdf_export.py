@@ -66,7 +66,7 @@ def _clean_math_expr(latex: str) -> str:
 
 
 def _draw_paren(ax, x, y_center, height, side="left", color="#1E293B", lw=1.1):
-    """Gambar kurung lengkung besar '(' atau ')' untuk matriks/vektor."""
+    
     half = height / 2.0
     curve = 0.08 if side == "left" else -0.08
     verts = [
@@ -80,11 +80,11 @@ def _draw_paren(ax, x, y_center, height, side="left", color="#1E293B", lw=1.1):
 
 
 def _render_latex_to_png(latex: str, fontsize: int = 13, color: str = "#1E293B", dpi: int = 240) -> tuple[bytes, float, float]:
-    """Render LaTeX termasuk pmatrix (matriks 2x2 & vektor kolom) dengan font Computer Modern."""
+    
     expr = _clean_math_expr(latex)
     plt.rcParams["mathtext.fontset"] = "cm"
 
-    # Pisahkan bagian teks biasa dan blok \begin{pmatrix}...\end{pmatrix}
+    
     parts = re.split(r"(\\begin\{p?matrix\}.*?\\end\{p?matrix\})", expr, flags=re.S)
 
     fig = plt.figure(figsize=(8, 1.4), dpi=dpi)
@@ -115,7 +115,7 @@ def _render_latex_to_png(latex: str, fontsize: int = 13, color: str = "#1E293B",
             total_h = max(n_rows * row_h + 0.08, 0.5)
             max_h = max(max_h, total_h)
 
-            # Hitung lebar tiap kolom
+            
             col_widths = [0.0] * n_cols
             for r in rows:
                 for ci, cell in enumerate(r):
@@ -124,11 +124,11 @@ def _render_latex_to_png(latex: str, fontsize: int = 13, color: str = "#1E293B",
                     col_widths[ci] = max(col_widths[ci], bb.width * px_to_data_x)
                     t.remove()
 
-            # Kurung kiri
+            
             _draw_paren(ax, cur_x + 0.06, y_mid, total_h, side="left", color=color)
             cur_x += 0.14
 
-            # Isi sel matriks/vektor
+            
             y_start = y_mid + (n_rows - 1) * row_h / 2.0
             for ci in range(n_cols):
                 cx = cur_x + col_widths[ci] / 2.0
@@ -140,7 +140,7 @@ def _render_latex_to_png(latex: str, fontsize: int = 13, color: str = "#1E293B",
                         )
                 cur_x += col_widths[ci] + (0.14 if ci < n_cols - 1 else 0.0)
 
-            # Kurung kanan
+            
             _draw_paren(ax, cur_x + 0.08, y_mid, total_h, side="right", color=color)
             cur_x += 0.18
         else:

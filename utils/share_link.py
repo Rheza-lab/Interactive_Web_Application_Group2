@@ -5,7 +5,7 @@ APP_BASE_URL = "https://vector-matrix-lab-group2-class4.streamlit.app/"
 
 
 def load_shared_params(defaults: dict) -> dict:
-    """Read URL query parameters if present, otherwise return defaults."""
+    
     result = {}
     qp = st.query_params
 
@@ -31,7 +31,7 @@ def load_shared_params(defaults: dict) -> dict:
 
 
 def build_share_url(params: dict, base_url: str = APP_BASE_URL) -> str:
-    """Build a full URL with clean query parameters."""
+    
     clean_params = {}
     for k, v in params.items():
         if v is None:
@@ -51,7 +51,7 @@ def render_share_button(
     base_url: str = APP_BASE_URL,
     key_suffix: str = "default",
 ) -> None:
-    """Render a compact expander containing a copy-ready shareable link."""
+    
     lang = st.session_state.get("lang") or st.query_params.get("lang", "en")
     is_id = str(lang).lower() == "id"
 
@@ -68,7 +68,7 @@ def render_share_button(
     btn_text = "Perbarui URL browser" if is_id else "Update browser URL"
     success_text = "URL browser berhasil diperbarui!" if is_id else "Browser URL updated!"
 
-    # Sertakan bahasa aktif agar tautan yang dibagikan ikut membuka bahasa yang sama
+    
     share_params = {"lang": "id" if is_id else "en", **params}
 
     with st.expander(title_text):

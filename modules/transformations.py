@@ -78,7 +78,7 @@ def _apply_transform_preset(preset_name):
 def render():
     is_id = get_lang() == "id"
 
-    # Baca parameter dari URL (jika ada) hanya sekali saat halaman pertama dibuka
+    
     if "tf_url_loaded" not in st.session_state:
         url_tf = load_shared_params({
             "tr_type": "Rotation",

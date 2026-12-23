@@ -5,11 +5,11 @@ from utils.i18n import get_lang
 
 
 def _hero_wave_vector_plot() -> go.Figure:
-    """Visualisasi hero bergaya Desmos: kurva & vektor transformasi."""
+    
     t = np.linspace(0, 2 * np.pi, 180)
     fig = go.Figure()
 
-    # Gelombang bayangan bergaya Desmos
+    
     for phase, alpha in zip([0.0, 0.35, 0.7, 1.05], [1.0, 0.45, 0.25, 0.14]):
         y = np.sin(t + phase) * 1.4
         fig.add_trace(
@@ -23,7 +23,7 @@ def _hero_wave_vector_plot() -> go.Figure:
             )
         )
 
-    # Satu vektor basis yang menonjol
+    
     fig.add_trace(
         go.Scatter(
             x=[0, 2.2],
@@ -50,7 +50,7 @@ def _hero_wave_vector_plot() -> go.Figure:
 
 
 def _showcase_vector_plot(angle_deg: int) -> go.Figure:
-    """Showcase interaktif Vector Addition bergaya Desmos."""
+    
     theta = np.radians(angle_deg)
     a = np.array([2.4, 1.4])
     b = np.array([2.2 * np.cos(theta), 2.2 * np.sin(theta)])
@@ -89,7 +89,7 @@ def _showcase_vector_plot(angle_deg: int) -> go.Figure:
 
 
 def _showcase_transform_plot(rot_deg: int) -> go.Figure:
-    """Showcase interaktif rotasi matriks 2D bergaya Desmos."""
+    
     pentagon_angles = np.linspace(0, 2 * np.pi, 6)
     base = np.vstack([1.45 * np.cos(pentagon_angles), 1.45 * np.sin(pentagon_angles)])
 
@@ -127,7 +127,7 @@ def _showcase_transform_plot(rot_deg: int) -> go.Figure:
 def render():
     is_id = get_lang() == "id"
 
-    # --- 1. HERO SECTION (Desmos Deep-Blue Wave Banner) ---
+    
     with st.container():
         st.markdown('<span class="hero-blue-marker"></span>', unsafe_allow_html=True)
         hero_left, hero_right = st.columns([1.1, 1.2], gap="large", vertical_alignment="center")

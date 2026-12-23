@@ -1,7 +1,7 @@
 import streamlit as st
 
 GLOSSARY_TERMS = [
-    # Vectors
+    
     {
         "category": "Vectors",
         "en": "Vector",
@@ -42,7 +42,7 @@ GLOSSARY_TERMS = [
         "def_en": "A vector with magnitude exactly equal to 1, representing pure direction.",
         "def_id": "Vektor dengan panjang tepat 1 yang hanya menunjukkan arah.",
     },
-    # Products & Geometry
+    
     {
         "category": "Products & Geometry",
         "en": "Dot Product",
@@ -83,7 +83,7 @@ GLOSSARY_TERMS = [
         "def_en": "The orthogonal shadow of vector A onto the line spanned by vector B.",
         "def_id": "Bayangan tegak lurus vektor A pada garis arah vektor B.",
     },
-    # Matrices & Transformations
+    
     {
         "category": "Matrices & Transformations",
         "en": "Linear Transformation",
@@ -128,7 +128,7 @@ GLOSSARY_TERMS = [
 
 
 def render_glossary_content(key_prefix: str = "gloss") -> None:
-    """Render searchable bilingual glossary (EN / ID)."""
+    
     c1, c2 = st.columns([2, 1.3])
     with c1:
         query = st.text_input(
@@ -170,6 +170,6 @@ def render_glossary_content(key_prefix: str = "gloss") -> None:
 
 
 def render_glossary_popover() -> None:
-    """Compact popover button accessible from any page."""
+    
     with st.popover("Glossary (ID/EN)", icon=":material/menu_book:", use_container_width=True):
         render_glossary_content(key_prefix="gloss_pop")

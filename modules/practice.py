@@ -275,7 +275,7 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             ),
         }
 
-    # 2D Transformation Matrix
+    
     transform_choices = [
         ("Scaling (sx = 2, sy = 3)", np.array([[2, 0], [0, 3]])),
         ("Reflection across X-axis", np.array([[1, 0], [0, -1]])),
@@ -326,7 +326,7 @@ def _is_correct(q: dict, user_ans) -> bool:
 
 def _init_state() -> None:
     defaults = {
-        "prac_stage": "menu",  # "menu" | "quiz" | "results"
+        "prac_stage": "menu",  
         "prac_selected_topic": "Mixed Topics",
         "prac_diff": "Medium",
         "prac_num_q": 5,

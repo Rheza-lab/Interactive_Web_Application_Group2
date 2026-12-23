@@ -6,7 +6,6 @@ from utils.i18n import get_lang, t
 from utils.share_link import APP_BASE_URL, build_share_url
 
 def _fmt(val: float, decimals: int = 3) -> str:
-    """Format numbers cleanly (drop .000 for integers)."""
     if abs(val) < 1e-10:
         return "0"
     if abs(val - round(val)) < 1e-9:
@@ -474,7 +473,6 @@ def explain_vector_projection(a: np.ndarray, b: np.ndarray) -> dict:
 
 
 def explain_transformation_2d(matrix: np.ndarray) -> dict:
-    """Generate a 4-step explanation for 2×2 Matrix Transformation."""
     M = np.asarray(matrix, dtype=float)
     a, b, c, d = M[0, 0], M[0, 1], M[1, 0], M[1, 1]
     det = float(a * d - b * c)
@@ -546,7 +544,6 @@ def explain_transformation_2d(matrix: np.ndarray) -> dict:
     }
 
 def _inject_step_card_css() -> None:
-    """Inject lightweight CSS for the 2x2 step-by-step explanation cards."""
     st.markdown(
         """
         <style>
@@ -706,7 +703,6 @@ def _inject_step_card_css() -> None:
 
 
 def _mini_diagram_svg(title: str) -> str:
-    """Return a clean, lightweight SVG hint matching the operation."""
     t = title.lower()
     if "addition" in t:
         return """
@@ -751,7 +747,6 @@ import re
 
 
 def _latex_to_readable_text(tex: str) -> str:
-    """Ubah LaTeX sederhana menjadi teks yang mudah dibaca di Excel."""
     if not tex:
         return ""
     s = tex
@@ -785,7 +780,6 @@ def _build_structured_csv(
     interpretation: str,
     is_id: bool,
 ) -> bytes:
-    """Buat CSV vertikal (Bagian; Keterangan; Nilai) ramah Excel regional Indonesia."""
     buf = io.StringIO()
     writer = csv.writer(buf, delimiter=";")
 
@@ -808,7 +802,6 @@ def _build_structured_csv(
         writer.writerow(["Final Result", "Output Value", _latex_to_readable_text(result_latex)])
         writer.writerow(["Interpretation", "Analysis", _strip_markdown(interpretation)])
 
-    # utf-8-sig agar simbol ×, ≈, °, − terbaca rapi di Microsoft Excel
     return buf.getvalue().encode("utf-8-sig")
 
 def render_step_by_step(
@@ -820,7 +813,6 @@ def render_step_by_step(
     share_params: dict = None,
     share_base_url: str = APP_BASE_URL,
 ) -> None:
-    """Render Go further toolbar (Copy LaTeX, Export dropdown) and 2x2 step cards inside."""
     import hashlib
     import json
 
@@ -847,8 +839,6 @@ def render_step_by_step(
 
     def _to_word_latex(tex: str) -> str:
         cleaned = _clean_latex_for_word(tex)
-        # Jika _clean_latex_for_word menghilangkan \\ atau mengubahnya jadi \,
-        # kembalikan separator baris untuk matrix/vector:
         if r"\begin{pmatrix}" in tex and r"\\" not in cleaned:
             return tex
         return cleaned
