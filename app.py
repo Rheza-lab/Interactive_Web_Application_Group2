@@ -342,7 +342,12 @@ def show_welcome_dialog() -> None:
 
 
 if "welcome_open" not in st.session_state:
-    st.session_state["welcome_open"] = True
+    qp_keys = set(st.query_params.keys())
+    qp_page = unquote_plus(str(st.query_params.get("page", "Overview"))).strip()
+    is_shared_link = bool(qp_keys - {"lang", "page"}) or (
+        "page" in qp_keys and qp_page != "Overview"
+    )
+    st.session_state["welcome_open"] = not is_shared_link
 
 if st.session_state["welcome_open"]:
     show_welcome_dialog()
