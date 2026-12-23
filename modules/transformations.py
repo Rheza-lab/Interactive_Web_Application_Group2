@@ -3,10 +3,13 @@ import cv2
 import numpy as np
 import streamlit as st
 from PIL import Image
-from utils.explanations import explain_transformation_2d, render_step_by_step
+from utils.explanations import (
+    explain_transformation_2d,
+    get_transformation_notes,
+    render_step_by_step,
+)
 from utils.i18n import get_lang
 from utils.share_link import load_shared_params, render_share_button
-import streamlit.components.v1 as components
 
 APP_BASE_URL = "https://vector-matrix-lab-group2-class4.streamlit.app/"
 
@@ -46,9 +49,10 @@ def _axis_label(axis: str, is_id: bool) -> str:
 
 
 def _load_default_image():
-    sample_path = os.path.join("assets", "sample_image.png")
-    if os.path.exists(sample_path):
-        return Image.open(sample_path).convert("RGB")
+    for fname in ("Sample_Image.webp", "sample_image1.png", "sample_image.png"):
+        sample_path = os.path.join("assets", fname)
+        if os.path.exists(sample_path):
+            return Image.open(sample_path).convert("RGB")
     arr = np.full((300, 400, 3), 240, dtype=np.uint8)
     cv2.rectangle(arr, (90, 70), (310, 230), (11, 87, 208), -1)
     cv2.putText(arr, "SAMPLE", (145, 160), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
@@ -74,6 +78,29 @@ def _apply_transform_preset(preset_name):
     for k, v in TRANSFORM_PRESETS[preset_name].items():
         st.session_state[k] = v
 
+def _corner_coordinates(w: int, h: int, transform: str, matrix_2x2, tx: float = 0.0, ty: float = 0.0):
+    hw, hh = w / 2.0, h / 2.0
+    corners = [
+        ("Bottom-left", -hw, -hh),
+        ("Bottom-right", hw, -hh),
+        ("Top-right", hw, hh),
+        ("Top-left", -hw, hh),
+    ]
+    rows = []
+    for name, x, y in corners:
+        if transform == "Translation":
+            xp, yp = x + tx, y + ty
+        elif matrix_2x2 is not None:
+            vec = matrix_2x2 @ np.array([x, y])
+            xp, yp = float(vec[0]), float(vec[1])
+        else:
+            xp, yp = x, y
+        rows.append({
+            "Corner": name,
+            "Original (x, y)": f"({x:.1f}, {y:.1f})",
+            "Transformed (x', y')": f"({xp:.2f}, {yp:.2f})",
+        })
+    return rows
 
 def render():
     is_id = get_lang() == "id"
@@ -211,6 +238,44 @@ def render():
             st.markdown("**Representasi Matematis**" if is_id else "**Mathematical Representation**")
             st.write(param_text)
             st.latex(latex_matrix)
+            tx_val = tx if transform == "Translation" else 0.0
+            ty_val = ty if transform == "Translation" else 0.0
+            if matrix_2x2 is not None:
+                m_homog = np.eye(3)
+                m_homog[:2, :2] = matrix_2x2
+                if transform == "Translation":
+                    m_homog[0, 2] = tx_val
+                    m_homog[1, 2] = ty_val
+                st.markdown(
+                    "**Matriks Homogen 3×3 & Koordinat Sudut**"
+                    if is_id
+                    else "**3×3 Homogeneous Matrix & Corners**"
+                )
+                st.latex(
+                    rf"M_{{\text{{homog}}}} = \begin{{bmatrix}} "
+                    rf"{m_homog[0,0]:.3f} & {m_homog[0,1]:.3f} & {m_homog[0,2]:.1f} \\ "
+                    rf"{m_homog[1,0]:.3f} & {m_homog[1,1]:.3f} & {m_homog[1,2]:.1f} \\ "
+                    rf"0 & 0 & 1 \end{{bmatrix}}"
+                )
+                st.dataframe(
+                    _corner_coordinates(w, h, transform, matrix_2x2, tx_val, ty_val),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                st.caption(
+                    "Koordinat terpusat (sumbu-Y ke atas); untuk Scaling hasil resize, ini estimasi matematis."
+                    if is_id
+                    else "Centered coordinates (Y-up); for resized Scaling, this is a mathematical estimate."
+                )
+                notes = get_transformation_notes("id" if is_id else "en")
+                with st.expander(
+                    "Catatan Koordinat Homogen & Pemetaan"
+                    if is_id
+                    else "Homogeneous Coordinates & Mapping Notes"
+                ):
+                    st.markdown(f"- **Homogeneous:** {notes['homogeneous']}")
+                    st.markdown(f"- **Angle:** {notes['angle_convention']}")
+                    st.markdown(f"- **Mapping:** {notes['inverse_mapping']}")
 
     with right:
         with st.container(border=True):
@@ -262,14 +327,16 @@ def render():
                 if is_id
                 else "**Go further** — Extended Calculations & Exports"
             )
+            tx_info = share_params.get("tr_tx", 0)
+            ty_info = share_params.get("tr_ty", 0)
             st.info(
                 (
-                    f"Translasi menggeser setiap piksel sebesar **({tx}, {ty}) px** "
+                    f"Translasi menggeser setiap piksel sebesar **({tx_info}, {ty_info}) px** "
                     "tanpa mengubah bentuk, ukuran, atau orientasi gambar."
                 )
                 if is_id
                 else (
-                    f"Translation shifts every pixel by **({tx}, {ty}) px** "
+                    f"Translation shifts every pixel by **({tx_info}, {ty_info}) px** "
                     "without changing the shape, size, or orientation of the image."
                 )
             )

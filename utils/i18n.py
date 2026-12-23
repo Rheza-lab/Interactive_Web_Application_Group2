@@ -91,3 +91,44 @@ def t(key: str, default: str = "") -> str:
     if not entry:
         return default or key
     return entry.get(lang, entry.get("en", default or key))
+
+TRANSFORMATION_NOTES = {
+    "en": {
+        "homogeneous": (
+            "2×2 matrices represent linear maps that keep the origin fixed. "
+            "Translation shifts the origin, so 3×3 homogeneous coordinates "
+            "(tx, ty in the last column) are used to unify translation and composition."
+        ),
+        "angle_convention": (
+            "In standard Cartesian coordinates (Y-up), positive angles rotate "
+            "counter-clockwise; in image pixel coordinates (Y-down), visual direction "
+            "follows the image axes."
+        ),
+        "inverse_mapping": (
+            "Inverse mapping samples source pixels from the inverse transform so "
+            "output images avoid holes; expanding the canvas is only needed if "
+            "bounding boxes are explicitly recomputed."
+        ),
+    },
+    "id": {
+        "homogeneous": (
+            "Matriks 2×2 mewakili transformasi linear dengan titik asal tetap. "
+            "Translasi menggeser titik asal, sehingga koordinat homogen 3×3 "
+            "(tx, ty di kolom terakhir) dipakai untuk menyatukan translasi dan komposisi."
+        ),
+        "angle_convention": (
+            "Pada koordinat Kartesius standar (sumbu-Y ke atas), sudut positif berputar "
+            "berlawanan arah jarum jam; pada koordinat piksel (sumbu-Y ke bawah), "
+            "arah visual mengikuti sumbu citra."
+        ),
+        "inverse_mapping": (
+            "Inverse mapping mengambil piksel asal dari transformasi balikan agar "
+            "hasil tidak berlubang; pembesaran kanvas hanya berlaku jika batas "
+            "bounding box dihitung ulang."
+        ),
+    },
+}
+
+
+def get_transformation_notes(lang: str = "en") -> dict[str, str]:
+    return TRANSFORMATION_NOTES.get("id" if lang == "id" else "en", TRANSFORMATION_NOTES["en"])

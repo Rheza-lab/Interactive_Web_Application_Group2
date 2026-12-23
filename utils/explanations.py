@@ -1,3 +1,6 @@
+import csv
+import io
+import re
 import numpy as np
 import streamlit as st
 from utils.pdf_export import generate_explanation_pdf
@@ -741,10 +744,6 @@ def _mini_diagram_svg(title: str) -> str:
       <circle cx="72" cy="30" r="3.5" fill="#DC2626"/>
     </svg>
     """
-import csv
-import io
-import re
-
 
 def _latex_to_readable_text(tex: str) -> str:
     if not tex:
@@ -1031,3 +1030,45 @@ def render_step_by_step(
                             _mini_diagram_svg(title),
                             unsafe_allow_html=True,
                         )
+TRANSFORMATION_NOTES = {
+    "en": {
+        "homogeneous": (
+            "2×2 matrices represent linear maps that keep the origin fixed. "
+            "Translation shifts the origin, so 3×3 homogeneous coordinates "
+            "(tx, ty in the last column) are used to unify translation and composition."
+        ),
+        "angle_convention": (
+            "In standard Cartesian coordinates (Y-up), positive angles rotate "
+            "counter-clockwise; in image pixel coordinates (Y-down), visual direction "
+            "follows the image axes."
+        ),
+        "inverse_mapping": (
+            "Inverse mapping samples source pixels from the inverse transform so "
+            "output images avoid holes; expanding the canvas is only needed if "
+            "bounding boxes are explicitly recomputed."
+        ),
+    },
+    "id": {
+        "homogeneous": (
+            "Matriks 2×2 mewakili transformasi linear dengan titik asal tetap. "
+            "Translasi menggeser titik asal, sehingga koordinat homogen 3×3 "
+            "(tx, ty di kolom terakhir) dipakai untuk menyatukan translasi dan komposisi."
+        ),
+        "angle_convention": (
+            "Pada koordinat Kartesius standar (sumbu-Y ke atas), sudut positif berputar "
+            "berlawanan arah jarum jam; pada koordinat piksel (sumbu-Y ke bawah), "
+            "arah visual mengikuti sumbu citra."
+        ),
+        "inverse_mapping": (
+            "Inverse mapping mengambil piksel asal dari transformasi balikan agar "
+            "hasil tidak berlubang; pembesaran kanvas hanya berlaku jika batas "
+            "bounding box dihitung ulang."
+        ),
+    },
+}
+
+
+def get_transformation_notes(lang: str = "en") -> dict[str, str]:
+    return TRANSFORMATION_NOTES.get(
+        "id" if lang == "id" else "en", TRANSFORMATION_NOTES["en"]
+    )
