@@ -1,7 +1,7 @@
 import numpy as np
 import streamlit as st
 from utils.pdf_export import generate_explanation_pdf
-from utils.data_export import render_data_export
+from utils.data_export import _clean_latex_for_word, render_data_export
 
 
 def _fmt(val: float, decimals: int = 3) -> str:
@@ -629,12 +629,16 @@ def render_step_by_step(
     json_payload = json.dumps(payload_obj, indent=2)
     key_hash = hashlib.md5(json_payload.encode("utf-8")).hexdigest()[:8]
 
+    formula_word = _clean_latex_for_word(formula_latex)
+    calc_word = _clean_latex_for_word(calc_latex)
+    result_word = _clean_latex_for_word(result_latex)
+
     latex_bundle = (
         f"% {title}\n"
         f"\\begin{{aligned}}\n"
-        f"&\\text{{Formula: }} {formula_latex} \\\\\n"
-        f"&\\text{{Calculation: }} {calc_latex} \\\\\n"
-        f"&\\text{{Result: }} {result_latex}\n"
+        f"\\text{{Formula:}} &\\quad {formula_word} \\\\\n"
+        f"\\text{{Calculation:}} &\\quad {calc_word} \\\\\n"
+        f"\\text{{Result:}} &\\quad {result_word}\n"
         f"\\end{{aligned}}"
     )
     csv_payload = (
@@ -664,7 +668,20 @@ def render_step_by_step(
             )
         with col_copy:
             with st.popover("Copy LaTeX", use_container_width=True):
-                st.code(latex_bundle, language="latex")
+                st.markdown("**For MS Word**")
+                st.caption("Press Alt + = in Word, select LaTeX mode, paste one line, then press Enter.")
+                if formula_word:
+                    st.markdown("**Formula**")
+                    st.code(formula_word, language="latex", wrap_lines=True)
+                if calc_word:
+                    st.markdown("**Calculation**")
+                    st.code(calc_word, language="latex", wrap_lines=True)
+                if result_word:
+                    st.markdown("**Result**")
+                    st.code(result_word, language="latex", wrap_lines=True)
+
+                with st.expander("For Overleaf (aligned)"):
+                    st.code(latex_bundle, language="latex", wrap_lines=True)
         widget_scope = f"{key_prefix}_{file_slug}_{key_hash}"
 
         with col_fmt:
