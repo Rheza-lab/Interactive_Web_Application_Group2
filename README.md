@@ -43,6 +43,11 @@ Configurable quizzes by topic or mixed sets, difficulty levels, hints, attempt h
 - Pillow
 - OpenCV (`opencv-python-headless`)
 
+## Mathematical Conventions
+- **Angle & Rotation:** Positive angles rotate counter-clockwise.
+- **Matrix Display:** Transformation matrices are shown in LaTeX (2×2 linear transformations and 3×3 homogeneous coordinates for translation).
+- **Vector Handling:** Cross Product is computed strictly in 3D space, and inverse cosine inputs are clamped to `[-1, 1]` to prevent floating-point errors.
+
 ## Run Locally
 
 1. Clone this repository:
