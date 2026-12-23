@@ -29,7 +29,6 @@ load_css()
 st.markdown(
     """
     <style>
-    /* Saat di-scroll: ubah navbar mengambang menjadi kotak penuh menempel di atas */
     div[data-testid="stHorizontalBlock"].nav-scrolled {
         position: fixed !important;
         top: 0 !important;
@@ -56,13 +55,11 @@ st.markdown(
         background: transparent !important;
     }
 
-    /* Perkecil jarak header ke konten atas di Vector Operations & Geometric Transformations */
     div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker),
     .main .block-container:has(.workspace-mode-marker) {
         padding-top: 1.5rem !important;
     }
 
-    /* Hilangkan ruang kosong dari iframe scroll-listener, span marker, & blok nav mobile */
     div[data-testid="stElementContainer"]:has(iframe[height="0"]),
     div[data-testid="stElementContainer"]:has(.workspace-mode-marker),
     div[data-testid="stElementContainer"]:has(style) {
@@ -72,16 +69,165 @@ st.markdown(
         height: 0 !important;
     }
 
-    /* Rapatkan gap antar elemen di bagian paling atas halaman workspace */
     div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) div[data-testid="stVerticalBlock"] {
         gap: 0.45rem !important;
     }
 
-    /* Rapikan jarak atas judul & caption Quick Presets */
-    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) h1,
-    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) [data-testid="stCaptionContainer"] {
-        margin-top: 0 !important;
-        padding-top: 0 !important;
+    div[data-testid="stDialog"] > div[role="dialog"],
+    div[data-baseweb="modal"] > div[role="dialog"] {
+        border-radius: 20px !important;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+        border: 1px solid rgba(226, 232, 240, 0.9) !important;
+        overflow: hidden !important;
+    }
+
+    div[data-testid="stDialog"]::backdrop,
+    div[data-testid="stDialog"] > div:first-child:not([role="dialog"]),
+    div[data-baseweb="modal"] > div:first-child {
+        background-color: rgba(15, 23, 42, 0.45) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+    }
+
+    .welcome-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        color: #ffffff;
+        padding: 20px 22px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+    }
+    .welcome-badge {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+    .welcome-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.25;
+        margin: 0 0 6px 0;
+        color: #ffffff;
+    }
+    .welcome-sub {
+        font-size: 0.87rem;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+    }
+    .welcome-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+    }
+    .welcome-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        font-weight: 700;
+    }
+    .welcome-card-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px 0;
+    }
+    .welcome-card-desc {
+        font-size: 0.8rem;
+        color: #475569;
+        margin: 0;
+        line-height: 1.35;
+    }
+    .welcome-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 4px 0;
+    }
+    .welcome-chip {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #1e40af;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 3px 9px;
+        border-radius: 999px;
+    }
+    @media (max-width: 640px) {
+        div[data-testid="stDialog"] > div[role="dialog"],
+        div[data-baseweb="modal"] > div[role="dialog"] {
+            width: 94vw !important;
+            max-width: 94vw !important;
+            max-height: 90dvh !important;
+            margin: 0 auto !important;
+            border-radius: 16px !important;
+        }
+        div[data-testid="stDialog"] div[data-testid="stHorizontalBlock"],
+        div[data-baseweb="modal"] div[data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+        }
+        div[data-testid="stDialog"] div[data-testid="stHorizontalBlock"] > div:first-child,
+        div[data-baseweb="modal"] div[data-testid="stHorizontalBlock"] > div:first-child {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        div[data-testid="stDialog"] div[data-testid="stHorizontalBlock"] > div:nth-child(2),
+        div[data-testid="stDialog"] div[data-testid="stHorizontalBlock"] > div:nth-child(3),
+        div[data-baseweb="modal"] div[data-testid="stHorizontalBlock"] > div:nth-child(2),
+        div[data-baseweb="modal"] div[data-testid="stHorizontalBlock"] > div:nth-child(3) {
+            flex: 0 0 72px !important;
+            width: 72px !important;
+            min-width: 72px !important;
+        }
+        div[data-testid="stDialog"] div[data-testid="stHorizontalBlock"] button,
+        div[data-baseweb="modal"] div[data-testid="stHorizontalBlock"] button {
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+            white-space: nowrap !important;
+        }
+        .welcome-hero {
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+        .welcome-title {
+            font-size: 1.12rem;
+        }
+        .welcome-sub {
+            font-size: 0.8rem;
+        }
+        .welcome-card {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            gap: 10px;
+        }
+        .welcome-icon {
+            width: 30px;
+            height: 30px;
+            font-size: 0.9rem;
+        }
+        .welcome-card-desc {
+            font-size: 0.76rem;
+        }
     }
     </style>
     """,
@@ -89,6 +235,117 @@ st.markdown(
 )
 
 init_lang()
+
+if "welcome_default_lang_set" not in st.session_state:
+    if "lang" not in st.query_params:
+        set_lang("en")
+    st.session_state["welcome_default_lang_set"] = True
+
+
+def _close_welcome() -> None:
+    st.session_state["welcome_open"] = False
+
+
+@st.dialog(" ", width="small", on_dismiss=_close_welcome)
+def show_welcome_dialog() -> None:
+    active_lang = get_lang()
+    is_id = active_lang == "id"
+
+    _, lang_col1, lang_col2 = st.columns([2.1, 0.75, 0.75], gap="small")
+    with lang_col1:
+        if st.button(
+            "EN",
+            type="primary" if not is_id else "secondary",
+            use_container_width=True,
+            key="welcome_lang_en",
+        ):
+            set_lang("en")
+            st.session_state["welcome_open"] = True
+            st.rerun()
+    with lang_col2:
+        if st.button(
+            "ID",
+            type="primary" if is_id else "secondary",
+            use_container_width=True,
+            key="welcome_lang_id",
+        ):
+            set_lang("id")
+            st.session_state["welcome_open"] = True
+            st.rerun()
+
+    if is_id:
+        hero_badge = "LINEAR ALGEBRA LAB · GROUP 2"
+        hero_title = "Eksplorasi Aljabar Linear Secara Interaktif"
+        hero_sub = (
+            "Hitung, visualisasikan, dan pahami vektor 2D/3D serta transformasi "
+            "matriks 2×2 dalam satu tempat."
+        )
+        cards = [
+            ("↗", "Operasi Vektor", "Penjumlahan, dot/cross product 3D, sudut, dan proyeksi vektor."),
+            ("⬡", "Transformasi Geometri", "Uji rotasi, skala, refleksi, shearing, dan translasi pada gambar."),
+            ("?", "Mode Latihan", "Kuis per topik atau campuran dengan hint dan pembahasan langkah."),
+        ]
+        chips = ["Salin LaTeX", "Ekspor PDF/JSON/CSV", "Glosarium", "Bagikan Tautan"]
+        footer = "Dibuat oleh Group 2 · President University"
+        btn_label = "Mulai Eksplorasi"
+    else:
+        hero_badge = "LINEAR ALGEBRA LAB · GROUP 2"
+        hero_title = "Explore Linear Algebra Interactively"
+        hero_sub = (
+            "Compute, visualize, and master 2D/3D vectors and 2×2 matrix "
+            "transformations in one clean workspace."
+        )
+        cards = [
+            ("↗", "Vector Operations", "Addition, 3D dot/cross product, angles, and projections."),
+            ("⬡", "Geometric Transformations", "Test rotation, scaling, reflection, shearing, and translation."),
+            ("?", "Practice Mode", "Topic or mixed quizzes with hints and step-by-step solutions."),
+        ]
+        chips = ["Copy LaTeX", "PDF/JSON/CSV Export", "Glossary", "Share Link"]
+        footer = "Built by Group 2 · President University"
+        btn_label = "Get Started"
+
+    cards_html = "".join(
+        f"""
+        <div class="welcome-card">
+            <div class="welcome-icon">{icon}</div>
+            <div>
+                <p class="welcome-card-title">{title}</p>
+                <p class="welcome-card-desc">{desc}</p>
+            </div>
+        </div>
+        """
+        for icon, title, desc in cards
+    )
+    chips_html = "".join(f'<span class="welcome-chip">{c}</span>' for c in chips)
+
+    st.markdown(
+        f"""
+        <div class="welcome-hero">
+            <span class="welcome-badge">{hero_badge}</span>
+            <p class="welcome-title">{hero_title}</p>
+            <p class="welcome-sub">{hero_sub}</p>
+        </div>
+        {cards_html}
+        <div class="welcome-chips">{chips_html}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        f"<p style='text-align:center;font-size:0.75rem;color:#64748b;margin:8px 0 10px 0;'>{footer}</p>",
+        unsafe_allow_html=True,
+    )
+
+    if st.button(btn_label, type="primary", use_container_width=True, key="welcome_start_btn"):
+        st.session_state["welcome_open"] = False
+        st.rerun()
+
+
+if "welcome_open" not in st.session_state:
+    st.session_state["welcome_open"] = True
+
+if st.session_state["welcome_open"]:
+    show_welcome_dialog()
 
 PAGES = {
     "Overview": (":material/home:", "nav_overview"),
