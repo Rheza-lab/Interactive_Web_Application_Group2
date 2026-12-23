@@ -579,13 +579,7 @@ st.markdown(
             <strong>Linear Algebra Lab — Group 2</strong> · {t("footer_sub")}
         </div>
         <div>
-            {t("footer_built")} ·
-            <a href="https://github.com/Rheza-lab/Interactive_Web_Application_Group2"
-               target="_blank"
-               style="color: #1d4ed8; text-decoration: none; font-weight: 500;">
-                GitHub Repository
-            </a>
-            · © 2026
+            {t("footer_built")} · © 2026
         </div>
     </div>
     """,
