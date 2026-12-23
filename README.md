@@ -102,9 +102,9 @@ Interactive_Web_Application_Group2/
 
 ## Group 2 Members
 
-| No. | Student ID | Full Name | Role |
-| --- | --- | --- | --- |
-| 1 | 004202500132 | Affan Al Ghifari Abdi | Demonstration Video Creator |
-| 2 | 003202500040 | Yuanchao Hu | Report Writer |
-| 3 | 004202500006 | Rheza Revaldo | Developer |
-| 4 | 004202500066 | Kevin Amadeus Rizqi | Developer |
+| No. | Full Name | Role |
+| --- | --- | --- |
+| 1 | Affan Al Ghifari Abdi | Demonstration Video Creator |
+| 2 | Yuanchao Hu | Report Writer |
+| 3 | Rheza Revaldo | Developer |
+| 4 | Kevin Amadeus Rizqi | Developer |

@@ -361,25 +361,21 @@ def render():
                         <div class="team-card-clean" style="border-left-color:#d97706;">
                             <div class="team-num">01</div>
                             <div class="team-name">Affan Al Ghifari Abdi</div>
-                            <div class="team-id">004202500132</div>
                             <div style="font-size:0.75rem;font-weight:600;color:#b45309;margin-top:4px;">{role_affan}</div>
                         </div>
                         <div class="team-card-clean" style="border-left-color:#2563eb;">
                             <div class="team-num">02</div>
                             <div class="team-name">Yuanchao Hu</div>
-                            <div class="team-id">003202500040</div>
                             <div style="font-size:0.75rem;font-weight:600;color:#1d4ed8;margin-top:4px;">{role_hu}</div>
                         </div>
                         <div class="team-card-clean" style="border-left-color:#16a34a;">
                             <div class="team-num">03</div>
                             <div class="team-name">Rheza Revaldo</div>
-                            <div class="team-id">004202500006</div>
                             <div style="font-size:0.75rem;font-weight:600;color:#15803d;margin-top:4px;">{role_dev}</div>
                         </div>
                         <div class="team-card-clean" style="border-left-color:#7c3aed;">
                             <div class="team-num">04</div>
                             <div class="team-name">Kevin Amadeus Rizqi</div>
-                            <div class="team-id">004202500066</div>
                             <div style="font-size:0.75rem;font-weight:600;color:#6d28d9;margin-top:4px;">{role_dev}</div>
                         </div>
                     </div>
