@@ -1,11 +1,12 @@
 # Linear Algebra Interactive Web Application — Group 2
 
-An interactive web application built with **Python** and **Streamlit** to compute and visualize 2D/3D vector operations and matrix-based geometric image transformations.
+An interactive web application built with Python and Streamlit to explore, compute, and visualize 2D/3D vector operations, 2×2 matrix-based geometric image transformations, and interactive practice quizzes with bilingual (EN / ID) support.
 
 ## Features
 
 ### 1. Vector Operations & Visualization
-Interactive inputs and 2D/3D Plotly visualizations (including mandatory 3D visualization for Cross Product):
+Interactive inputs and 2D/3D Plotly visualizations (including mandatory 3D visualization for Cross Product, helper lines/arcs, and special-case indicators):
+
 - Vector Addition
 - Vector Subtraction
 - Scalar Multiplication
@@ -16,12 +17,23 @@ Interactive inputs and 2D/3D Plotly visualizations (including mandatory 3D visua
 - Vector Projection
 
 ### 2. Geometric Transformations
-Upload an image and interactively adjust parameters to view the **original image**, **parameters**, **transformation matrix (LaTeX)**, and **transformed image**:
+Upload an image (or use the built-in sample) and adjust parameters with quick presets to compare the original image, parameters, transformation matrix (LaTeX), and transformed image:
+
 - Rotation
 - Scaling
 - Reflection
 - Shearing
 - Translation
+
+### 3. Practice Mode
+Configurable quizzes by topic or mixed sets, difficulty levels, hints, attempt history charts, and step-by-step reviews.
+
+### 4. Explanations, Exports, Glossary & Sharing
+- Toggle interface and explanations between English (EN) and Indonesian (ID)
+- Step-by-step cards (formula, numeric substitution, result, and geometric interpretation)
+- Copy LaTeX formatted for MS Word or Overleaf
+- Export explanations as PDF, JSON, or CSV
+- Built-in bilingual glossary and shareable query-parameter links
 
 ## Tech Stack
 - Python
@@ -38,28 +50,40 @@ Upload an image and interactively adjust parameters to view the **original image
    git clone https://github.com/Rheza-lab/Interactive_Web_Application_Group2.git
    cd Interactive_Web_Application_Group2
    ```
+
 2. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
+
 3. Start the application:
    ```bash
    streamlit run app.py
    ```
 
 ## Project Structure
+
 ```text
 Interactive_Web_Application_Group2/
 ├── .streamlit/
 │   └── config.toml
 ├── assets/
 │   ├── style.css
-│   └── sample_image.png
+│   ├── sample_image1.png
+│   └── sample_image2.png
 ├── modules/
 │   ├── __init__.py
 │   ├── overview.py
-│   ├── vectors.py
-│   └── transformations.py
+│   ├── practice.py
+│   ├── transformations.py
+│   └── vectors.py
+├── utils/
+│   ├── data_export.py
+│   ├── explanations.py
+│   ├── glossary.py
+│   ├── i18n.py
+│   ├── pdf_export.py
+│   └── share_link.py
 ├── app.py
 ├── requirements.txt
 ├── .gitignore
@@ -71,9 +95,10 @@ Interactive_Web_Application_Group2/
 - **Video Presentation:** https://
 
 ## Group 2 Members
+
 | No. | Student ID | Full Name |
-| :---: | :--- | :--- |
+| --- | --- | --- |
 | 1 | 004202500132 | Affan Al Ghifari Abdi |
-| 2 | 003202500040 | Yuan Chao Hu |
+| 2 | 003202500040 | Yuanchao Hu |
 | 3 | 004202500006 | Rheza Revaldo |
 | 4 | 004202500066 | Kevin Amadeus Rizqi |
