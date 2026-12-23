@@ -10,13 +10,12 @@ from matplotlib.path import Path
 from fpdf import FPDF
 
 
-# Palet warna sesuai tema Linear Algebra Lab
-NAVY = (15, 50, 102)       # #0F3266
-BLUE = (29, 78, 216)       # #1D4ED8
-TEXT_DARK = (30, 41, 59)   # #1E293B
-MUTED = (100, 116, 139)    # #64748B
-BORDER = (203, 213, 225)   # #CBD5E1
-SOFT_BG = (240, 246, 255)  # #F0F6FF
+NAVY = (15, 50, 102)       
+BLUE = (29, 78, 216)       
+TEXT_DARK = (30, 41, 59)   
+MUTED = (100, 116, 139)    
+BORDER = (203, 213, 225)   
+SOFT_BG = (240, 246, 255)  
 
 
 def _safe_latin1(text: str) -> str:
