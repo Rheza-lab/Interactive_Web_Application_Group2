@@ -3,6 +3,7 @@ import streamlit as st
 from utils.pdf_export import generate_explanation_pdf
 from utils.data_export import _clean_latex_for_word, render_data_export
 from utils.i18n import get_lang, t
+from utils.share_link import APP_BASE_URL, build_share_url
 
 def _fmt(val: float, decimals: int = 3) -> str:
     """Format numbers cleanly (drop .000 for integers)."""
@@ -147,7 +148,7 @@ def explain_scalar_multiplication(a: np.ndarray, scalar: float) -> dict:
     n = len(a)
     is_id = get_lang() == "id"
 
-    sym_rows = r" \\ ".join([f"k \cdot a_{i+1}" for i in range(n)])
+    sym_rows = r" \\ ".join([rf"k \cdot a_{i+1}" for i in range(n)])
     formula_latex = rf"k\mathbf{{A}} = \begin{{pmatrix}} {sym_rows} \end{{pmatrix}}"
     mul_rows = r" \\ ".join([f"({_fmt(k)})({_fmt(a[i])})" for i in range(n)])
     calc_latex = (
@@ -744,7 +745,71 @@ def _mini_diagram_svg(title: str) -> str:
       <circle cx="72" cy="30" r="3.5" fill="#DC2626"/>
     </svg>
     """
+import csv
+import io
+import re
 
+
+def _latex_to_readable_text(tex: str) -> str:
+    """Ubah LaTeX sederhana menjadi teks yang mudah dibaca di Excel."""
+    if not tex:
+        return ""
+    s = tex
+    s = re.sub(r"\\begin\{(?:p|b)?matrix\}", "[", s)
+    s = re.sub(r"\\end\{(?:p|b)?matrix\}", "]", s)
+    s = s.replace(r"\\", "; ")
+    s = s.replace("&", ", ")
+    s = re.sub(r"\\mathbf\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\operatorname\{([^}]*)\}", r"\1", s)
+    s = s.replace(r"\cdot", "·").replace(r"\times", "×").replace(r"\approx", "≈")
+    s = s.replace(r"\det", "det").replace(r"\sqrt", "√").replace(r"\arccos", "arccos")
+    s = s.replace(r"\left", "").replace(r"\right", "").replace(r"\!", "")
+    s = s.replace(r"\,", " ").replace(r"\;", " ").replace(r"\quad", " ")
+    s = s.replace(r"^\circ", "°").replace(r"\|", "‖")
+    s = re.sub(r"\\frac\{([^}]*)\}\{([^}]*)\}", r"(\1) / (\2)", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _strip_markdown(text: str) -> str:
+    return text.replace("**", "").replace("*", "").replace("`", "").strip()
+
+
+def _build_structured_csv(
+    title: str,
+    inputs: dict,
+    formula_latex: str,
+    calc_latex: str,
+    result_latex: str,
+    interpretation: str,
+    is_id: bool,
+) -> bytes:
+    """Buat CSV vertikal (Bagian; Keterangan; Nilai) ramah Excel regional Indonesia."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, delimiter=";")
+
+    if is_id:
+        writer.writerow(["Bagian", "Keterangan", "Nilai"])
+        writer.writerow(["Judul", "Operasi Perhitungan", title])
+        for k, v in (inputs or {}).items():
+            writer.writerow(["Input", str(k), str(v)])
+        writer.writerow(["Rumus", "Formulasi Matematika", _latex_to_readable_text(formula_latex)])
+        writer.writerow(["Perhitungan", "Langkah Substitusi", _latex_to_readable_text(calc_latex)])
+        writer.writerow(["Hasil Akhir", "Nilai Akhir", _latex_to_readable_text(result_latex)])
+        writer.writerow(["Interpretasi", "Analisis", _strip_markdown(interpretation)])
+    else:
+        writer.writerow(["Section", "Label", "Value"])
+        writer.writerow(["Title", "Calculation Operation", title])
+        for k, v in (inputs or {}).items():
+            writer.writerow(["Input", str(k), str(v)])
+        writer.writerow(["Formula", "Mathematical Form", _latex_to_readable_text(formula_latex)])
+        writer.writerow(["Calculation", "Step-by-Step Substitution", _latex_to_readable_text(calc_latex)])
+        writer.writerow(["Final Result", "Output Value", _latex_to_readable_text(result_latex)])
+        writer.writerow(["Interpretation", "Analysis", _strip_markdown(interpretation)])
+
+    # utf-8-sig agar simbol ×, ≈, °, − terbaca rapi di Microsoft Excel
+    return buf.getvalue().encode("utf-8-sig")
 
 def render_step_by_step(
     data: dict,
@@ -752,6 +817,8 @@ def render_step_by_step(
     fig=None,
     inputs: dict = None,
     key_prefix: str = "default",
+    share_params: dict = None,
+    share_base_url: str = APP_BASE_URL,
 ) -> None:
     """Render Go further toolbar (Copy LaTeX, Export dropdown) and 2x2 step cards inside."""
     import hashlib
@@ -775,12 +842,20 @@ def render_step_by_step(
         "result_latex": result_latex,
         "interpretation": interpretation,
     }
-    json_payload = json.dumps(payload_obj, indent=2)
+    json_payload = json.dumps(payload_obj, indent=2, ensure_ascii=False)
     key_hash = hashlib.md5(json_payload.encode("utf-8")).hexdigest()[:8]
 
-    formula_word = _clean_latex_for_word(formula_latex)
-    calc_word = _clean_latex_for_word(calc_latex)
-    result_word = _clean_latex_for_word(result_latex)
+    def _to_word_latex(tex: str) -> str:
+        cleaned = _clean_latex_for_word(tex)
+        # Jika _clean_latex_for_word menghilangkan \\ atau mengubahnya jadi \,
+        # kembalikan separator baris untuk matrix/vector:
+        if r"\begin{pmatrix}" in tex and r"\\" not in cleaned:
+            return tex
+        return cleaned
+
+    formula_word = _to_word_latex(formula_latex)
+    calc_word = _to_word_latex(calc_latex)
+    result_word = _to_word_latex(result_latex)
 
     latex_bundle = (
         f"% {title}\n"
@@ -790,23 +865,40 @@ def render_step_by_step(
         f"\\text{{Result:}} &\\quad {result_word}\n"
         f"\\end{{aligned}}"
     )
-    csv_payload = (
-        "title,formula_latex,calc_latex,result_latex,interpretation\n"
-        f'"{title.replace(chr(34), chr(39))}","{formula_latex.replace(chr(34), chr(39))}",'
-        f'"{calc_latex.replace(chr(34), chr(39))}","{result_latex.replace(chr(34), chr(39))}",'
-        f'"{interpretation.replace(chr(34), chr(39))}"'
+    csv_payload = _build_structured_csv(
+        title=title,
+        inputs=inputs or {},
+        formula_latex=formula_latex,
+        calc_latex=calc_latex,
+        result_latex=result_latex,
+        interpretation=interpretation,
+        is_id=is_id,
     )
 
     pdf_bytes = generate_explanation_pdf(data, fig=fig, inputs=inputs)
 
+    json_bytes = json_payload.encode("utf-8")
+    csv_bytes = csv_payload if isinstance(csv_payload, bytes) else csv_payload.encode("utf-8-sig")
+
     export_map = {
         "PDF": (pdf_bytes, f"{file_slug}.pdf", "application/pdf"),
-        "JSON": (json_payload, f"{file_slug}.json", "application/json"),
-        "CSV": (csv_payload, f"{file_slug}.csv", "text/csv"),
+        "JSON": (json_bytes, f"{file_slug}.json", "application/json"),
+        "CSV": (csv_bytes, f"{file_slug}.csv", "text/csv"),
     }
 
     with st.container(border=True):
-        col_title, col_copy, col_fmt, col_export = st.columns([4.7, 1.55, 1.35, 1.65], vertical_alignment="center")
+        if share_params is not None:
+            col_title, col_share, col_copy, col_fmt, col_export = st.columns(
+                [3.9, 1.25, 1.5, 1.2, 1.45],
+                vertical_alignment="center",
+            )
+        else:
+            col_title, col_copy, col_fmt, col_export = st.columns(
+                [4.7, 1.55, 1.35, 1.65],
+                vertical_alignment="center",
+            )
+            col_share = None
+
         with col_title:
             st.markdown(
                 '<div class="gf-header-wrap">'
@@ -815,6 +907,34 @@ def render_step_by_step(
                 "</div>",
                 unsafe_allow_html=True,
             )
+
+        if col_share is not None:
+            share_label = "Bagikan" if is_id else "Share"
+            share_caption = (
+                "Klik ikon salin di pojok kanan atas untuk membagikan tautan dengan input yang sama:"
+                if is_id
+                else "Click the copy icon at the top-right corner to share this link with the same inputs:"
+            )
+            share_btn_text = "Perbarui URL browser" if is_id else "Update browser URL"
+            share_success = "URL browser berhasil diperbarui!" if is_id else "Browser URL updated!"
+            full_share_params = {"lang": "id" if is_id else "en", **share_params}
+            share_url = build_share_url(full_share_params, base_url=share_base_url)
+
+            with col_share:
+                with st.popover(share_label, icon=":material/share:", use_container_width=True):
+                    st.caption(share_caption)
+                    st.code(share_url, language=None, wrap_lines=True)
+                    if st.button(
+                        share_btn_text,
+                        key=f"btn_share_{key_prefix}_{key_hash}",
+                        use_container_width=True,
+                    ):
+                        for k, v in full_share_params.items():
+                            if isinstance(v, float):
+                                st.query_params[k] = str(round(v, 4))
+                            elif v is not None:
+                                st.query_params[k] = str(v)
+                        st.success(share_success)
         with col_copy:
             with st.popover(t("gf_copy_latex"), use_container_width=True):
                 st.markdown("**Untuk MS Word**" if is_id else "**For MS Word**")
@@ -844,6 +964,7 @@ def render_step_by_step(
                 label_visibility="collapsed",
                 key=f"export_fmt_{widget_scope}",
             )
+
         with col_export:
             data_bytes, out_name, out_mime = export_map[selected_fmt]
             st.download_button(
@@ -854,7 +975,7 @@ def render_step_by_step(
                 icon=":material/download:",
                 type="primary",
                 use_container_width=True,
-                key=f"dl_export_{selected_fmt.lower()}_{widget_scope}",
+                key=f"dl_export_{widget_scope}_{selected_fmt}",
             )
 
         with st.expander(t("gf_expander"), expanded=expanded):

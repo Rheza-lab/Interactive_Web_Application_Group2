@@ -140,8 +140,52 @@ with st.container():
     with lang_col:
         active_lang = get_lang()
         next_lang = "id" if active_lang == "en" else "en"
+
+        if active_lang == "id":
+            flag_svg = (
+                "data:image/svg+xml;utf8,"
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'>"
+                "<rect width='18' height='6' fill='%23E70011'/>"
+                "<rect y='6' width='18' height='6' fill='%23FFFFFF'/>"
+                "</svg>"
+            )
+        else:
+            flag_svg = (
+                "data:image/svg+xml;utf8,"
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'>"
+                "<clipPath id='s'><path d='M0,0 v30 h60 v-30 z'/></clipPath>"
+                "<path d='M0,0 v30 h60 v-30 z' fill='%23012169'/>"
+                "<path d='M0,0 L60,30 M60,0 L0,30' stroke='%23fff' stroke-width='6'/>"
+                "<path d='M0,0 L60,30 M60,0 L0,30' clip-path='url(%23s)' stroke='%23C8102E' stroke-width='4'/>"
+                "<path d='M30,0 v30 M0,15 h60' stroke='%23fff' stroke-width='10'/>"
+                "<path d='M30,0 v30 M0,15 h60' stroke='%23C8102E' stroke-width='6'/>"
+                "</svg>"
+            )
+
+        st.markdown(
+            f"""
+            <style>
+            .st-key-lang_toggle_desktop button::before {{
+                content: "";
+                display: inline-block;
+                width: 18px;
+                height: 12px;
+                margin-right: 6px;
+                vertical-align: middle;
+                border-radius: 2px;
+                border: 1px solid rgba(15, 23, 42, 0.15);
+                background-image: url("{flag_svg}");
+                background-size: cover;
+                background-position: center;
+                flex-shrink: 0;
+            }}
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
         if st.button(
-            f"🌐 {active_lang.upper()}",
+            active_lang.upper(),
             help="Switch language / Ganti bahasa (EN / ID)",
             use_container_width=True,
             key="lang_toggle_desktop",
@@ -177,7 +221,6 @@ with st.container():
             next_lang = "id" if active_lang == "en" else "en"
             if st.button(
                 "Bahasa: Indonesia" if active_lang == "en" else "Language: English",
-                icon=":material/translate:",
                 use_container_width=True,
                 key="lang_toggle_mobile",
             ):

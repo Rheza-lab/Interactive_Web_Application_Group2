@@ -229,17 +229,31 @@ def render():
                 else f"Original resolution: {w} × {h} px"
             )
 
+    share_params = {"page": "Geometric Transformations", "tr_type": transform}
+    if transform == "Rotation":
+        share_params["tr_angle"] = angle
+    elif transform == "Scaling":
+        share_params.update({"tr_sx": sx, "tr_sy": sy})
+    elif transform == "Reflection":
+        share_params["tr_axis"] = axis
+    elif transform == "Shearing":
+        share_params.update({"tr_shx": shx, "tr_shy": shy})
+    elif transform == "Translation":
+        share_params.update({"tr_tx": tx, "tr_ty": ty})
+
     if matrix_2x2 is not None:
         step_data = explain_transformation_2d(matrix_2x2)
         tf_inputs = {
             "Transformation": transform,
             "Resolution": f"{w}x{h}",
-            "Matrix": matrix_2x2.tolist(),
+            "Matrix": np.round(matrix_2x2, 4).tolist(),
         }
         render_step_by_step(
             step_data,
             inputs=tf_inputs,
             key_prefix=f"tf_{transform.lower()}",
+            share_params=share_params,
+            share_base_url=APP_BASE_URL,
         )
     else:
         with st.container(border=True):
@@ -259,21 +273,8 @@ def render():
                     "without changing the shape, size, or orientation of the image."
                 )
             )
-
-    share_params = {"page": "Geometric Transformations", "tr_type": transform}
-    if transform == "Rotation":
-        share_params["tr_angle"] = angle
-    elif transform == "Scaling":
-        share_params.update({"tr_sx": sx, "tr_sy": sy})
-    elif transform == "Reflection":
-        share_params["tr_axis"] = axis
-    elif transform == "Shearing":
-        share_params.update({"tr_shx": shx, "tr_shy": shy})
-    elif transform == "Translation":
-        share_params.update({"tr_tx": tx, "tr_ty": ty})
-
-    render_share_button(
-        params=share_params,
-        base_url=APP_BASE_URL,
-        key_suffix=f"tf_{transform.lower()}",
-    )
+            render_share_button(
+                params=share_params,
+                base_url=APP_BASE_URL,
+                key_suffix=f"tf_{transform.lower()}",
+            )

@@ -52,15 +52,34 @@ def render_share_button(
     key_suffix: str = "default",
 ) -> None:
     """Render a compact expander containing a copy-ready shareable link."""
-    with st.expander("Shareable Link (Share this calculation)"):
-        st.caption("Click the copy icon at the top-right corner to share this link with the same inputs:")
-        share_url = build_share_url(params, base_url=base_url)
+    lang = st.session_state.get("lang") or st.query_params.get("lang", "en")
+    is_id = str(lang).lower() == "id"
+
+    title_text = (
+        "Tautan Berbagi (Bagikan perhitungan ini)"
+        if is_id
+        else "Shareable Link (Share this calculation)"
+    )
+    caption_text = (
+        "Klik ikon salin di pojok kanan atas untuk membagikan tautan dengan input yang sama:"
+        if is_id
+        else "Click the copy icon at the top-right corner to share this link with the same inputs:"
+    )
+    btn_text = "Perbarui URL browser" if is_id else "Update browser URL"
+    success_text = "URL browser berhasil diperbarui!" if is_id else "Browser URL updated!"
+
+    # Sertakan bahasa aktif agar tautan yang dibagikan ikut membuka bahasa yang sama
+    share_params = {"lang": "id" if is_id else "en", **params}
+
+    with st.expander(title_text):
+        st.caption(caption_text)
+        share_url = build_share_url(share_params, base_url=base_url)
         st.code(share_url, language=None, wrap_lines=True)
 
-        if st.button("Update browser URL", key=f"btn_share_{key_suffix}", use_container_width=True):
-            for k, v in params.items():
+        if st.button(btn_text, key=f"btn_share_{key_suffix}", use_container_width=True):
+            for k, v in share_params.items():
                 if isinstance(v, float):
                     st.query_params[k] = str(round(v, 4))
                 elif v is not None:
                     st.query_params[k] = str(v)
-            st.success("Browser URL updated!")
+            st.success(success_text)

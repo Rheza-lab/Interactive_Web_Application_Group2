@@ -13,7 +13,7 @@ from utils.explanations import (
     render_step_by_step,
 )
 from utils.i18n import get_lang
-from utils.share_link import load_shared_params, render_share_button
+from utils.share_link import load_shared_params
 
 APP_BASE_URL = "https://vector-matrix-lab-group2-class4.streamlit.app/"
 
@@ -724,6 +724,22 @@ def render():
             fig = _plot_3d(plot_vectors, helpers_3d) if is_3d else _plot_2d(plot_vectors, helpers_2d, is_id=is_id)
             st.plotly_chart(fig, use_container_width=True)
 
+    share_params = {
+        "page": "Vector Operations",
+        "vec_op": operation,
+        "vec_dim": dim,
+        "vec_ax": ax,
+        "vec_ay": ay,
+    }
+    if is_3d:
+        share_params["vec_az"] = az
+    if needs_b:
+        share_params.update({"vec_bx": bx, "vec_by": by})
+        if is_3d:
+            share_params["vec_bz"] = bz
+    if operation == "Scalar Multiplication":
+        share_params["vec_k"] = scalar
+
     if skip_explain:
         with st.container(border=True):
             st.markdown(
@@ -762,26 +778,11 @@ def render():
             step_data = explain_vector_projection(a, b)
             vec_inputs = {"Dimension": dim, "A": a.tolist(), "B": b.tolist()}
 
-        render_step_by_step(step_data, fig=fig, inputs=vec_inputs)
-
-    share_params = {
-        "page": "Vector Operations",
-        "vec_op": operation,
-        "vec_dim": dim,
-        "vec_ax": ax,
-        "vec_ay": ay,
-    }
-    if is_3d:
-        share_params["vec_az"] = az
-    if needs_b:
-        share_params.update({"vec_bx": bx, "vec_by": by})
-        if is_3d:
-            share_params["vec_bz"] = bz
-    if operation == "Scalar Multiplication":
-        share_params["vec_k"] = scalar
-
-    render_share_button(
-        params=share_params,
-        base_url=APP_BASE_URL,
-        key_suffix=f"vec_{operation.lower().replace(' ', '_')}_{dim.lower()}",
-    )
+        render_step_by_step(
+            step_data,
+            fig=fig,
+            inputs=vec_inputs,
+            key_prefix=f"vec_{operation.lower().replace(' ', '_')}_{dim.lower()}",
+            share_params=share_params,
+            share_base_url=APP_BASE_URL,
+        )
