@@ -97,7 +97,7 @@ PAGES = {
     "Practice Mode": (":material/quiz:", "nav_practice"),
 }
 
-# Baca halaman awal dari URL query parameter (?page=...) jika ada
+
 url_page_raw = st.query_params.get("page")
 url_page = unquote_plus(str(url_page_raw)).strip() if url_page_raw else None
 
@@ -111,7 +111,7 @@ elif "page" not in st.session_state or st.session_state["page"] not in PAGES:
     st.session_state["page"] = url_page if url_page in PAGES else "Overview"
 
 with st.container():
-    # Desktop & Tablet: tambah 1 kolom di kanan untuk toggle EN / ID
+    
     brand_col, spacer_col, n1, n2, n3, n4, lang_col = st.columns(
         [1.55, 0.2, 0.85, 1.15, 1.4, 1.0, 0.72],
         vertical_alignment="center",
@@ -193,7 +193,7 @@ with st.container():
             set_lang(next_lang)
             st.rerun()
 
-    # Mobile saja (<= 768px): 1 baris Brand + More popover
+    
     m_brand, m_more = st.columns([2.4, 1], vertical_alignment="center")
 
     with m_brand:
@@ -220,7 +220,7 @@ with st.container():
             active_lang = get_lang()
             next_lang = "id" if active_lang == "en" else "en"
             if st.button(
-                "Bahasa: Indonesia" if active_lang == "en" else "Language: English",
+                "Language: English" if active_lang == "en" else "Bahasa: Indonesia",
                 use_container_width=True,
                 key="lang_toggle_mobile",
             ):
