@@ -17,13 +17,14 @@ Interactive inputs and 2D/3D Plotly visualizations (including mandatory 3D visua
 - Vector Projection
 
 ### 2. Geometric Transformations
-Upload an image (or use the built-in sample) and adjust parameters with quick presets to compare the original image, parameters, transformation matrix (LaTeX), and transformed image:
+Upload an image (or use the built-in `assets/Sample_Image.webp` calibration image) and adjust parameters with quick presets to compare the original image, parameters, 2×2 LaTeX matrix, direct 3×3 homogeneous matrix ($M_{\text{homog}}$), 4-corner coordinate table, and transformed image:
 
 - Rotation
 - Scaling
 - Reflection
 - Shearing
 - Translation
+- Bilingual notes (`get_transformation_notes`) covering homogeneous coordinates, angle conventions, and inverse mapping
 
 ### 3. Practice Mode
 Configurable quizzes by topic or mixed sets, difficulty levels, hints, attempt history charts, and step-by-step reviews.
@@ -44,9 +45,9 @@ Configurable quizzes by topic or mixed sets, difficulty levels, hints, attempt h
 - OpenCV (`opencv-python-headless`)
 
 ## Mathematical Conventions
-- **Angle & Rotation:** Positive angles rotate counter-clockwise.
-- **Matrix Display:** Transformation matrices are shown in LaTeX (2×2 linear transformations and 3×3 homogeneous coordinates for translation).
-- **Vector Handling:** Cross Product is computed strictly in 3D space, and inverse cosine inputs are clamped to `[-1, 1]` to prevent floating-point errors.
+- **Angle & Rotation:** In standard Cartesian coordinates (Y-up), positive angles rotate counter-clockwise; in image pixel coordinates (Y-down), visual direction follows the image axes.
+- **Matrix Display:** Transformation matrices are shown in LaTeX (2×2 linear maps alongside direct 3×3 homogeneous matrices and corner coordinate estimates).
+- **Image Warping & Vector Handling:** Inverse mapping samples source pixels without automatic canvas expansion; Cross Product is computed strictly in 3D space, and inverse cosine inputs are clamped to `[-1, 1]` to prevent floating-point errors.
 
 ## Run Locally
 
@@ -74,8 +75,7 @@ Interactive_Web_Application_Group2/
 │   └── config.toml
 ├── assets/
 │   ├── style.css
-│   ├── sample_image1.png
-│   └── sample_image2.png
+│   ├── Sample_Image.webp
 ├── modules/
 │   ├── __init__.py
 │   ├── overview.py

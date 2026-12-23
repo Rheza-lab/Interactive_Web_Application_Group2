@@ -278,11 +278,11 @@ def show_welcome_dialog() -> None:
         hero_title = "Eksplorasi Aljabar Linear Secara Interaktif"
         hero_sub = (
             "Hitung, visualisasikan, dan pahami vektor 2D/3D serta transformasi "
-            "matriks 2×2 dalam satu tempat."
+            "matriks dalam satu tempat."
         )
         cards = [
             ("↗", "Operasi Vektor", "Penjumlahan, dot/cross product 3D, sudut, dan proyeksi vektor."),
-            ("⬡", "Transformasi Geometri", "Uji rotasi, skala, refleksi, shearing, dan translasi pada gambar."),
+            ("⬡", "Transformasi Geometri", "Uji rotasi, skala, refleksi, shearing, dan translasi beserta matriks homogen 3×3."),
             ("?", "Mode Latihan", "Kuis per topik atau campuran dengan hint dan pembahasan langkah."),
         ]
         chips = ["Salin LaTeX", "Ekspor PDF/JSON/CSV", "Glosarium", "Bagikan Tautan"]
@@ -292,12 +292,12 @@ def show_welcome_dialog() -> None:
         hero_badge = "LINEAR ALGEBRA LAB · GROUP 2"
         hero_title = "Explore Linear Algebra Interactively"
         hero_sub = (
-            "Compute, visualize, and master 2D/3D vectors and 2×2 matrix "
+            "Compute, visualize, and master 2D/3D vectors and matrix "
             "transformations in one clean workspace."
         )
         cards = [
             ("↗", "Vector Operations", "Addition, 3D dot/cross product, angles, and projections."),
-            ("⬡", "Geometric Transformations", "Test rotation, scaling, reflection, shearing, and translation."),
+            ("⬡", "Geometric Transformations", "Test rotation, scaling, reflection, shearing, and translation with 3×3 homogeneous matrices."),
             ("?", "Practice Mode", "Topic or mixed quizzes with hints and step-by-step solutions."),
         ]
         chips = ["Copy LaTeX", "PDF/JSON/CSV Export", "Glossary", "Share Link"]
