@@ -78,6 +78,7 @@ Interactive_Web_Application_Group2/
 │   ├── transformations.py
 │   └── vectors.py
 ├── utils/
+│   ├── __init__.py
 │   ├── data_export.py
 │   ├── explanations.py
 │   ├── glossary.py
@@ -92,13 +93,13 @@ Interactive_Web_Application_Group2/
 
 ## Live Application & Links
 - **Live Streamlit App:** https://vector-matrix-lab-group2-class4.streamlit.app/
-- **Video Presentation:** https://
+- **Video Presentation:** *(Coming soon)*
 
 ## Group 2 Members
 
-| No. | Student ID | Full Name |
-| --- | --- | --- |
-| 1 | 004202500132 | Affan Al Ghifari Abdi |
-| 2 | 003202500040 | Yuanchao Hu |
-| 3 | 004202500006 | Rheza Revaldo |
-| 4 | 004202500066 | Kevin Amadeus Rizqi |
+| No. | Student ID | Full Name | Role |
+| --- | --- | --- | --- |
+| 1 | 004202500132 | Affan Al Ghifari Abdi | Demonstration Video Creator |
+| 2 | 003202500040 | Yuanchao Hu | Report Writer |
+| 3 | 004202500006 | Rheza Revaldo | Developer |
+| 4 | 004202500066 | Kevin Amadeus Rizqi | Developer |
