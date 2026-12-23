@@ -5,3 +5,5 @@ Pillow
 opencv-python-headless
 fpdf2
 kaleido
+notepad requirements.txt
+matplotlib
