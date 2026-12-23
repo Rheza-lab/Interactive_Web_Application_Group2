@@ -2,7 +2,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from modules import overview, transformations, vectors
+from modules import overview, practice, transformations, vectors
 
 st.set_page_config(
     page_title="Linear Algebra Lab — Group 2",
@@ -23,19 +23,87 @@ def load_css() -> None:
 
 load_css()
 
+st.markdown(
+    """
+    <style>
+    /* Saat di-scroll: ubah navbar mengambang menjadi kotak penuh menempel di atas */
+    div[data-testid="stHorizontalBlock"].nav-scrolled {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        backdrop-filter: blur(8px) !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+        padding: 10px 24px !important;
+        z-index: 99999 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
+    /* Perkecil jarak header ke konten atas di Vector Operations & Geometric Transformations */
+    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker),
+    .main .block-container:has(.workspace-mode-marker) {
+        padding-top: 1.5rem !important;
+    }
+
+    /* Hilangkan ruang kosong dari iframe scroll-listener, span marker, & blok nav mobile */
+    div[data-testid="stElementContainer"]:has(iframe[height="0"]),
+    div[data-testid="stElementContainer"]:has(.workspace-mode-marker),
+    div[data-testid="stElementContainer"]:has(style) {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 0 !important;
+    }
+
+    /* Rapatkan gap antar elemen di bagian paling atas halaman workspace */
+    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) div[data-testid="stVerticalBlock"] {
+        gap: 0.45rem !important;
+    }
+
+    /* Rapikan jarak atas judul & caption Quick Presets */
+    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) h1,
+    div[data-testid="stMainBlockContainer"]:has(.workspace-mode-marker) [data-testid="stCaptionContainer"] {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 PAGES = {
     "Overview": ":material/home:",
     "Vector Operations": ":material/north_east:",
     "Geometric Transformations": ":material/transform:",
+    "Practice Mode": ":material/quiz:",
 }
 
+# Baca halaman awal dari URL query parameter (?page=...) jika ada
 if "page" not in st.session_state or st.session_state["page"] not in PAGES:
-    st.session_state["page"] = "Overview"
+    url_page = st.query_params.get("page")
+    if url_page in PAGES:
+        st.session_state["page"] = url_page
+    else:
+        st.session_state["page"] = "Overview"
 
 with st.container():
     # Desktop & Tablet (tetap persis seperti awal)
-    brand_col, spacer_col, n1, n2, n3 = st.columns(
-        [1.8, 0.8, 0.9, 1.25, 1.5],
+    brand_col, spacer_col, n1, n2, n3, n4 = st.columns(
+        [1.6, 0.3, 0.85, 1.15, 1.4, 1.0],
         vertical_alignment="center",
     )
 
@@ -45,7 +113,7 @@ with st.container():
             unsafe_allow_html=True,
         )
 
-    for col, (page_name, page_icon) in zip([n1, n2, n3], PAGES.items()):
+    for col, (page_name, page_icon) in zip([n1, n2, n3, n4], PAGES.items()):
         with col:
             is_active = st.session_state["page"] == page_name
             if st.button(
@@ -56,6 +124,7 @@ with st.container():
                 key=f"topnav_{page_name}",
             ):
                 st.session_state["page"] = page_name
+                st.query_params["page"] = page_name
                 st.rerun()
 
     # Mobile saja (<= 768px): 1 baris Brand + More popover
@@ -79,6 +148,7 @@ with st.container():
                     key=f"mob_more_{page_name}",
                 ):
                     st.session_state["page"] = page_name
+                    st.query_params["page"] = page_name
                     st.rerun()
                     
 current_page = st.session_state["page"]
@@ -110,21 +180,28 @@ components.html(
         }
 
         function updateNav(e) {
-          const nav = getNav();
-          if (!nav) return;
           const scrolled = getScrollTop(e?.target) > 20;
-          nav.classList.toggle('nav-scrolled', scrolled);
+          const allNavs = Array.from(
+            doc.querySelectorAll('div[data-testid="stHorizontalBlock"]')
+          ).filter((el) => el.querySelector('.desktop-nav-marker, .mobile-nav-marker'));
+
+          allNavs.forEach((nav) => {
+            nav.classList.toggle('nav-scrolled', scrolled);
+          });
         }
 
         if (window.parent.__navScrollHandler) {
           doc.removeEventListener('scroll', window.parent.__navScrollHandler, true);
           window.parent.removeEventListener('scroll', window.parent.__navScrollHandler);
+          window.parent.removeEventListener('resize', window.parent.__navScrollHandler);
         }
 
         window.parent.__navScrollHandler = updateNav;
         doc.addEventListener('scroll', updateNav, { capture: true, passive: true });
         window.parent.addEventListener('scroll', updateNav, { passive: true });
+        window.parent.addEventListener('resize', updateNav, { passive: true });
         updateNav();
+        setTimeout(updateNav, 150);
       })();
     </script>
     """,
@@ -139,6 +216,8 @@ elif current_page == "Vector Operations":
     vectors.render()
 elif current_page == "Geometric Transformations":
     transformations.render()
+elif current_page == "Practice Mode":
+    practice.render()
 
 st.markdown(
     """

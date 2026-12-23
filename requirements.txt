@@ -1,5 +1,7 @@
 streamlit>=1.32.0
 numpy
-plotly
+plotly  
 Pillow
 opencv-python-headless
+fpdf2
+kaleido
