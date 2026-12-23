@@ -2,7 +2,7 @@ import numpy as np
 import streamlit as st
 from utils.pdf_export import generate_explanation_pdf
 from utils.data_export import _clean_latex_for_word, render_data_export
-
+from utils.i18n import get_lang, t
 
 def _fmt(val: float, decimals: int = 3) -> str:
     """Format numbers cleanly (drop .000 for integers)."""
@@ -610,6 +610,7 @@ def render_step_by_step(
     import json
 
     _inject_step_card_css()
+    is_id = get_lang() == "id"
 
     title = data.get("title", "Calculation Explanation")
     formula_latex = data.get("formula_latex", "")
@@ -661,26 +662,30 @@ def render_step_by_step(
         with col_title:
             st.markdown(
                 '<div class="gf-header-wrap">'
-                '<span class="gf-title">Go further</span>'
-                '<span class="gf-sub">Extended Calculations &amp; Exports</span>'
+                f'<span class="gf-title">{t("gf_title")}</span>'
+                f'<span class="gf-sub">{t("gf_sub")}</span>'
                 "</div>",
                 unsafe_allow_html=True,
             )
         with col_copy:
-            with st.popover("Copy LaTeX", use_container_width=True):
-                st.markdown("**For MS Word**")
-                st.caption("Press Alt + = in Word, select LaTeX mode, paste one line, then press Enter.")
+            with st.popover(t("gf_copy_latex"), use_container_width=True):
+                st.markdown("**Untuk MS Word**" if is_id else "**For MS Word**")
+                st.caption(
+                    "Tekan Alt + = di Word, pilih mode LaTeX, tempel satu baris, lalu tekan Enter."
+                    if is_id
+                    else "Press Alt + = in Word, select LaTeX mode, paste one line, then press Enter."
+                )
                 if formula_word:
-                    st.markdown("**Formula**")
+                    st.markdown(f"**{t('step_formula')}**")
                     st.code(formula_word, language="latex", wrap_lines=True)
                 if calc_word:
-                    st.markdown("**Calculation**")
+                    st.markdown("**Perhitungan**" if is_id else "**Calculation**")
                     st.code(calc_word, language="latex", wrap_lines=True)
                 if result_word:
-                    st.markdown("**Result**")
+                    st.markdown(f"**{t('step_result')}**")
                     st.code(result_word, language="latex", wrap_lines=True)
 
-                with st.expander("For Overleaf (aligned)"):
+                with st.expander("Untuk Overleaf (aligned)" if is_id else "For Overleaf (aligned)"):
                     st.code(latex_bundle, language="latex", wrap_lines=True)
         widget_scope = f"{key_prefix}_{file_slug}_{key_hash}"
 
@@ -694,7 +699,7 @@ def render_step_by_step(
         with col_export:
             data_bytes, out_name, out_mime = export_map[selected_fmt]
             st.download_button(
-                "Export",
+                t("gf_export"),
                 data=data_bytes,
                 file_name=out_name,
                 mime=out_mime,
@@ -704,7 +709,7 @@ def render_step_by_step(
                 key=f"dl_export_{selected_fmt.lower()}_{widget_scope}",
             )
 
-        with st.expander("Explain this calculation step by step", expanded=expanded):
+        with st.expander(t("gf_expander"), expanded=expanded):
             st.markdown(
                 f'<div class="la-sub-pill">{title}</div>',
                 unsafe_allow_html=True,
@@ -716,23 +721,23 @@ def render_step_by_step(
                     st.markdown(
                         '<div class="la-step-head">'
                         '<span class="la-badge la-badge-blue">1</span>'
-                        '<p class="la-step-title">Formula</p>'
+                        f'<p class="la-step-title">{t("step_formula")}</p>'
                         "</div>",
                         unsafe_allow_html=True,
                     )
                     st.latex(formula_latex)
-                    st.caption("Symbolic form")
+                    st.caption("Bentuk simbolik" if is_id else "Symbolic form")
             with row1_r:
                 with st.container(border=True):
                     st.markdown(
                         '<div class="la-step-head">'
                         '<span class="la-badge la-badge-teal">2</span>'
-                        '<p class="la-step-title">Numerical Calculation</p>'
+                        f'<p class="la-step-title">{t("step_calc")}</p>'
                         "</div>",
                         unsafe_allow_html=True,
                     )
                     st.latex(calc_latex)
-                    st.caption("Step-by-step substitution")
+                    st.caption("Substitusi langkah demi langkah" if is_id else "Step-by-step substitution")
 
             row2_l, row2_r = st.columns(2, gap="medium")
             with row2_l:
@@ -740,13 +745,14 @@ def render_step_by_step(
                     st.markdown(
                         '<div class="la-step-head">'
                         '<span class="la-badge la-badge-result">3</span>'
-                        '<p class="la-step-title">Result</p>'
+                        f'<p class="la-step-title">{t("step_result")}</p>'
                         "</div>",
                         unsafe_allow_html=True,
                     )
                     st.latex(result_latex)
+                    note_txt = "✓ Hasil akhir perhitungan" if is_id else "✓ Final computed result"
                     st.markdown(
-                        '<div class="la-result-note">✓ Final computed result</div>',
+                        f'<div class="la-result-note">{note_txt}</div>',
                         unsafe_allow_html=True,
                     )
             with row2_r:
@@ -754,7 +760,7 @@ def render_step_by_step(
                     st.markdown(
                         '<div class="la-step-head">'
                         '<span class="la-badge la-badge-amber">💡</span>'
-                        '<p class="la-step-title">Interpretation</p>'
+                        f'<p class="la-step-title">{t("step_interp")}</p>'
                         "</div>",
                         unsafe_allow_html=True,
                     )

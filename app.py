@@ -3,6 +3,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from modules import overview, practice, transformations, vectors
+from utils.glossary import render_glossary_popover
+from utils.i18n import get_lang, init_lang, set_lang, t
 
 st.set_page_config(
     page_title="Linear Algebra Lab — Group 2",
@@ -85,11 +87,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+init_lang()
+
 PAGES = {
-    "Overview": ":material/home:",
-    "Vector Operations": ":material/north_east:",
-    "Geometric Transformations": ":material/transform:",
-    "Practice Mode": ":material/quiz:",
+    "Overview": (":material/home:", "nav_overview"),
+    "Vector Operations": (":material/north_east:", "nav_vectors"),
+    "Geometric Transformations": (":material/transform:", "nav_transformations"),
+    "Practice Mode": (":material/quiz:", "nav_practice"),
 }
 
 # Baca halaman awal dari URL query parameter (?page=...) jika ada
@@ -101,9 +105,9 @@ if "page" not in st.session_state or st.session_state["page"] not in PAGES:
         st.session_state["page"] = "Overview"
 
 with st.container():
-    # Desktop & Tablet (tetap persis seperti awal)
-    brand_col, spacer_col, n1, n2, n3, n4 = st.columns(
-        [1.6, 0.3, 0.85, 1.15, 1.4, 1.0],
+    # Desktop & Tablet: tambah 1 kolom di kanan untuk toggle EN / ID
+    brand_col, spacer_col, n1, n2, n3, n4, lang_col = st.columns(
+        [1.55, 0.2, 0.85, 1.15, 1.4, 1.0, 0.72],
         vertical_alignment="center",
     )
 
@@ -113,19 +117,31 @@ with st.container():
             unsafe_allow_html=True,
         )
 
-    for col, (page_name, page_icon) in zip([n1, n2, n3, n4], PAGES.items()):
+    for col, (page_key, (page_icon, label_key)) in zip([n1, n2, n3, n4], PAGES.items()):
         with col:
-            is_active = st.session_state["page"] == page_name
+            is_active = st.session_state["page"] == page_key
             if st.button(
-                page_name,
+                t(label_key),
                 icon=page_icon,
                 type="primary" if is_active else "secondary",
                 use_container_width=True,
-                key=f"topnav_{page_name}",
+                key=f"topnav_{page_key}",
             ):
-                st.session_state["page"] = page_name
-                st.query_params["page"] = page_name
+                st.session_state["page"] = page_key
+                st.query_params["page"] = page_key
                 st.rerun()
+
+    with lang_col:
+        active_lang = get_lang()
+        next_lang = "id" if active_lang == "en" else "en"
+        if st.button(
+            f"🌐 {active_lang.upper()}",
+            help="Switch language / Ganti bahasa (EN / ID)",
+            use_container_width=True,
+            key="lang_toggle_desktop",
+        ):
+            set_lang(next_lang)
+            st.rerun()
 
     # Mobile saja (<= 768px): 1 baris Brand + More popover
     m_brand, m_more = st.columns([2.4, 1], vertical_alignment="center")
@@ -137,19 +153,30 @@ with st.container():
         )
 
     with m_more:
-        with st.popover("More"):
-            for page_name, page_icon in PAGES.items():
-                is_active = st.session_state["page"] == page_name
+        with st.popover(t("nav_more")):
+            for page_key, (page_icon, label_key) in PAGES.items():
+                is_active = st.session_state["page"] == page_key
                 if st.button(
-                    page_name,
+                    t(label_key),
                     icon=page_icon,
                     type="primary" if is_active else "secondary",
                     use_container_width=True,
-                    key=f"mob_more_{page_name}",
+                    key=f"mob_more_{page_key}",
                 ):
-                    st.session_state["page"] = page_name
-                    st.query_params["page"] = page_name
+                    st.session_state["page"] = page_key
+                    st.query_params["page"] = page_key
                     st.rerun()
+            st.divider()
+            active_lang = get_lang()
+            next_lang = "id" if active_lang == "en" else "en"
+            if st.button(
+                "Bahasa: Indonesia" if active_lang == "en" else "Language: English",
+                icon=":material/translate:",
+                use_container_width=True,
+                key="lang_toggle_mobile",
+            ):
+                set_lang(next_lang)
+                st.rerun()
                     
 current_page = st.session_state["page"]
 components.html(
@@ -219,8 +246,13 @@ elif current_page == "Geometric Transformations":
 elif current_page == "Practice Mode":
     practice.render()
 
+st.divider()
+_, gloss_col = st.columns([4, 1.3])
+with gloss_col:
+    render_glossary_popover()
+
 st.markdown(
-    """
+    f"""
     <div style="
         margin-top: 48px;
         padding-top: 16px;
@@ -233,10 +265,10 @@ st.markdown(
         color: #64748b;
     ">
         <div>
-            <strong>Linear Algebra Lab — Group 2</strong> · Industrial Engineering, President University
+            <strong>Linear Algebra Lab — Group 2</strong> · {t("footer_sub")}
         </div>
         <div>
-            Built with Streamlit ·
+            {t("footer_built")} ·
             <a href="https://github.com/Rheza-lab/Interactive_Web_Application_Group2"
                target="_blank"
                style="color: #1d4ed8; text-decoration: none; font-weight: 500;">
