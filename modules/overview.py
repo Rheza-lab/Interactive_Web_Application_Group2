@@ -1,6 +1,7 @@
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from utils.i18n import get_lang
 
 
 def _hero_wave_vector_plot() -> go.Figure:
@@ -93,7 +94,6 @@ def _showcase_transform_plot(rot_deg: int) -> go.Figure:
     base = np.vstack([1.45 * np.cos(pentagon_angles), 1.45 * np.sin(pentagon_angles)])
 
     fig = go.Figure()
-    # Pola iteratif seperti Desmos Geometry
     for i in range(4):
         ang = np.radians(rot_deg + i * 16)
         scale = 0.80 ** i
@@ -125,26 +125,42 @@ def _showcase_transform_plot(rot_deg: int) -> go.Figure:
 
 
 def render():
+    is_id = get_lang() == "id"
+
     # --- 1. HERO SECTION (Desmos Deep-Blue Wave Banner) ---
     with st.container():
         st.markdown('<span class="hero-blue-marker"></span>', unsafe_allow_html=True)
         hero_left, hero_right = st.columns([1.1, 1.2], gap="large", vertical_alignment="center")
 
         with hero_left:
-            st.markdown('<div class="desmos-eyebrow-dark">Linear Algebra Lab · Group 2</div>', unsafe_allow_html=True)
-            st.markdown('<h1 class="desmos-hero-title-dark">Interactive math,<br>visualized clearly.</h1>', unsafe_allow_html=True)
-            st.markdown(
-                '<p class="desmos-subtitle-dark">Explore 2D/3D vector arithmetic and matrix-based geometric image transformations with live plots and exact LaTeX notation.</p>',
-                unsafe_allow_html=True,
+            eyebrow = "Linear Algebra Lab · Kelompok 2" if is_id else "Linear Algebra Lab · Group 2"
+            hero_title = (
+                "Matematika interaktif,<br>divisualisasikan dengan jelas."
+                if is_id
+                else "Interactive math,<br>visualized clearly."
             )
+            hero_sub = (
+                "Jelajahi aritmetika vektor 2D/3D dan transformasi geometri citra berbasis matriks dengan grafik langsung dan notasi LaTeX yang akurat."
+                if is_id
+                else "Explore 2D/3D vector arithmetic and matrix-based geometric image transformations with live plots and exact LaTeX notation."
+            )
+            btn_vec = "Buka Lab Vektor" if is_id else "Open Vector Lab"
+            btn_trf = "Coba Transformasi" if is_id else "Try Transformations"
+
+            st.markdown(f'<div class="desmos-eyebrow-dark">{eyebrow}</div>', unsafe_allow_html=True)
+            st.markdown(f'<h1 class="desmos-hero-title-dark">{hero_title}</h1>', unsafe_allow_html=True)
+            st.markdown(f'<p class="desmos-subtitle-dark">{hero_sub}</p>', unsafe_allow_html=True)
+
             c_btn1, c_btn2 = st.columns([1.15, 1], gap="small")
             with c_btn1:
-                if st.button("Open Vector Lab", type="primary", use_container_width=True, key="hero_vec"):
+                if st.button(btn_vec, type="primary", use_container_width=True, key="hero_vec"):
                     st.session_state["page"] = "Vector Operations"
+                    st.query_params["page"] = "Vector Operations"
                     st.rerun()
             with c_btn2:
-                if st.button("Try Transformations", use_container_width=True, key="hero_trf"):
+                if st.button(btn_trf, use_container_width=True, key="hero_trf"):
                     st.session_state["page"] = "Geometric Transformations"
+                    st.query_params["page"] = "Geometric Transformations"
                     st.rerun()
 
         with hero_right:
@@ -152,10 +168,11 @@ def render():
                 if st.button(
                     "",
                     icon=":material/open_in_new:",
-                    help="Open in Vector Operations",
+                    help="Buka di Operasi Vektor" if is_id else "Open in Vector Operations",
                     key="hero_plot_open",
                 ):
                     st.session_state["page"] = "Vector Operations"
+                    st.query_params["page"] = "Vector Operations"
                     st.rerun()
 
                 st.plotly_chart(
@@ -164,7 +181,6 @@ def render():
                     config={"displayModeBar": False},
                 )
 
-    
     st.markdown(
         """
         <div class="hero-wave-wrap" aria-hidden="true">
@@ -176,55 +192,85 @@ def render():
         unsafe_allow_html=True,
     )
 
-    
-    st.markdown('<div class="desmos-strip-title">Explore all tools in this workspace</div>', unsafe_allow_html=True)
-    st.markdown(
-        """
-        <div class="desmos-tool-strip">
-            <span class="desmos-tool-pill">Vector Addition</span>
-            <span class="desmos-tool-pill">Subtraction</span>
-            <span class="desmos-tool-pill">Dot Product</span>
-            <span class="desmos-tool-pill">Cross Product (3D)</span>
-            <span class="desmos-tool-pill">Projection</span>
-            <span class="desmos-tool-pill">Rotation</span>
-            <span class="desmos-tool-pill">Scaling</span>
-            <span class="desmos-tool-pill">Reflection</span>
-            <span class="desmos-tool-pill">Shearing</span>
-            <span class="desmos-tool-pill">Translation</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    strip_title = (
+        "Jelajahi semua fitur di ruang kerja ini"
+        if is_id
+        else "Explore all tools in this workspace"
     )
+    pills = (
+        [
+            "Penjumlahan Vektor",
+            "Pengurangan",
+            "Dot Product",
+            "Cross Product (3D)",
+            "Proyeksi",
+            "Rotasi",
+            "Skala",
+            "Refleksi",
+            "Geser (Shear)",
+            "Translasi",
+        ]
+        if is_id
+        else [
+            "Vector Addition",
+            "Subtraction",
+            "Dot Product",
+            "Cross Product (3D)",
+            "Projection",
+            "Rotation",
+            "Scaling",
+            "Reflection",
+            "Shearing",
+            "Translation",
+        ]
+    )
+    pills_html = "\n".join(f'<span class="desmos-tool-pill">{p}</span>' for p in pills)
 
-    
+    st.markdown(f'<div class="desmos-strip-title">{strip_title}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="desmos-tool-strip">{pills_html}</div>', unsafe_allow_html=True)
+
     with st.container():
         st.markdown('<span class="band-blue-marker"></span>', unsafe_allow_html=True)
         v_left, v_right = st.columns([1, 1.25], gap="large", vertical_alignment="center")
         with v_left:
-            st.markdown(
-                '<h2 class="desmos-section-title">Compute and visualize<br>vectors in 2D &amp; 3D.</h2>',
-                unsafe_allow_html=True,
+            vec_title = (
+                "Hitung dan visualisasikan<br>vektor dalam 2D &amp; 3D."
+                if is_id
+                else "Compute and visualize<br>vectors in 2D &amp; 3D."
             )
-            st.markdown(
-                '<p class="desmos-subtitle">Calculate addition, subtraction, dot &amp; cross products, magnitude, angle, and projection—updated instantaneously alongside LaTeX equations.</p>',
-                unsafe_allow_html=True,
+            vec_sub = (
+                "Hitung penjumlahan, pengurangan, perkalian titik &amp; silang, magnitudo, sudut, dan proyeksi—diperbarui seketika bersama persamaan LaTeX."
+                if is_id
+                else "Calculate addition, subtraction, dot &amp; cross products, magnitude, angle, and projection—updated instantaneously alongside LaTeX equations."
             )
+            st.markdown(f'<h2 class="desmos-section-title">{vec_title}</h2>', unsafe_allow_html=True)
+            st.markdown(f'<p class="desmos-subtitle">{vec_sub}</p>', unsafe_allow_html=True)
             demo_vec_angle = st.slider(
-                "Try rotating Vector B (°)",
+                "Coba putar Vektor B (°)" if is_id else "Try rotating Vector B (°)",
                 min_value=-180,
                 max_value=180,
                 value=35,
                 step=5,
                 key="demo_vec_slider",
             )
-            if st.button("Open Vector Operations", type="primary", key="showcase_vec_btn"):
+            if st.button(
+                "Buka Operasi Vektor" if is_id else "Open Vector Operations",
+                type="primary",
+                key="showcase_vec_btn",
+            ):
                 st.session_state["page"] = "Vector Operations"
+                st.query_params["page"] = "Vector Operations"
                 st.rerun()
 
         with v_right:
             with st.container(border=True):
                 st.plotly_chart(_showcase_vector_plot(demo_vec_angle), use_container_width=True, config={"displayModeBar": False})
-                st.markdown('<div class="desmos-plot-caption">Drag the slider on the left to watch A + B update live</div>', unsafe_allow_html=True)
+                vec_cap = (
+                    "Geser slider di kiri untuk melihat A + B berubah langsung"
+                    if is_id
+                    else "Drag the slider on the left to watch A + B update live"
+                )
+                st.markdown(f'<div class="desmos-plot-caption">{vec_cap}</div>', unsafe_allow_html=True)
 
         st.markdown("<div style='height: 48px;'></div>", unsafe_allow_html=True)
         t_left, t_right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
@@ -235,45 +281,78 @@ def render():
                     use_container_width=True,
                     config={"displayModeBar": False},
                 )
-                st.markdown('<div class="desmos-plot-caption">Iterative 2×2 rotation &amp; scaling matrix preview</div>', unsafe_allow_html=True)
+                trf_cap = (
+                    "Pratinjau iteratif matriks rotasi &amp; skala 2×2"
+                    if is_id
+                    else "Iterative 2×2 rotation &amp; scaling matrix preview"
+                )
+                st.markdown(f'<div class="desmos-plot-caption">{trf_cap}</div>', unsafe_allow_html=True)
 
         with t_right:
-            st.markdown(
-                '<h2 class="desmos-section-title">Reshape images with<br>2×2 matrix transformations.</h2>',
-                unsafe_allow_html=True,
+            trf_title = (
+                "Ubah bentuk gambar dengan<br>transformasi matriks 2×2."
+                if is_id
+                else "Reshape images with<br>2×2 matrix transformations."
             )
-            st.markdown(
-                '<p class="desmos-subtitle">Upload any PNG or JPG image and experiment with rotation, scaling, reflection, shearing, and translation with side-by-side comparisons.</p>',
-                unsafe_allow_html=True,
+            trf_sub = (
+                "Unggah gambar PNG atau JPG apa saja dan coba rotasi, skala, refleksi, geser (shear), dan translasi dengan perbandingan berdampingan."
+                if is_id
+                else "Upload any PNG or JPG image and experiment with rotation, scaling, reflection, shearing, and translation with side-by-side comparisons."
             )
+            st.markdown(f'<h2 class="desmos-section-title">{trf_title}</h2>', unsafe_allow_html=True)
+            st.markdown(f'<p class="desmos-subtitle">{trf_sub}</p>', unsafe_allow_html=True)
             st.slider(
-                "Try matrix rotation angle (°)",
+                "Coba sudut rotasi matriks (°)" if is_id else "Try matrix rotation angle (°)",
                 min_value=0,
                 max_value=360,
                 value=18,
                 step=3,
                 key="demo_rot_slider",
             )
-            if st.button("Open Transformations", type="primary", key="showcase_trf_btn"):
+            if st.button(
+                "Buka Transformasi" if is_id else "Open Transformations",
+                type="primary",
+                key="showcase_trf_btn",
+            ):
                 st.session_state["page"] = "Geometric Transformations"
+                st.query_params["page"] = "Geometric Transformations"
                 st.rerun()
 
+    qs_title = "Panduan Cepat &amp; Tim Proyek" if is_id else "Quick Start &amp; Project Team"
+    how_title = "Cara Menggunakan Ruang Kerja Ini" if is_id else "How to Use This Workspace"
+    team_title = "Tim Proyek — Kelompok 2" if is_id else "Project Team — Group 2"
+    checks = (
+        [
+            "Pilih modul dari menu navigasi di atas atau tombol yang tersedia.",
+            "Masukkan komponen vektor, pilih 2D/3D, atau geser slider.",
+            "Unggah gambar PNG atau JPG untuk menguji transformasi matriks 2×2.",
+            "Lihat matriks LaTeX eksak berdampingan dengan grafik interaktif.",
+        ]
+        if is_id
+        else [
+            "Choose a module from the top menu bar or the buttons above.",
+            "Enter vector components, toggle 2D/3D, or drag the sliders.",
+            "Upload any PNG or JPG image to test 2×2 matrix transformations.",
+            "Inspect exact LaTeX matrices alongside live interactive plots.",
+        ]
+    )
+    checks_html = "\n".join(
+        f'<li><span class="check-icon">✓</span> {item}</li>' for item in checks
+    )
+
     st.markdown(
-        """
+        f"""
         <div class="section-band">
-            <h2 class="band-title">Quick Start &amp; Project Team</h2>
+            <h2 class="band-title">{qs_title}</h2>
             <div class="band-grid">
                 <div class="band-card">
-                    <div class="band-card-title">How to Use This Workspace</div>
+                    <div class="band-card-title">{how_title}</div>
                     <ul class="check-list">
-                        <li><span class="check-icon">✓</span> Choose a module from the top menu bar or the buttons above.</li>
-                        <li><span class="check-icon">✓</span> Enter vector components, toggle 2D/3D, or drag the sliders.</li>
-                        <li><span class="check-icon">✓</span> Upload any PNG or JPG image to test 2×2 matrix transformations.</li>
-                        <li><span class="check-icon">✓</span> Inspect exact LaTeX matrices alongside live interactive plots.</li>
+                        {checks_html}
                     </ul>
                 </div>
                 <div class="band-card">
-                    <div class="band-card-title">Project Team — Group 2</div>
+                    <div class="band-card-title">{team_title}</div>
                     <div class="team-grid">
                         <div class="team-card-clean" style="border-left-color:#d97706;">
                             <div class="team-num">01</div>
@@ -295,7 +374,6 @@ def render():
                             <div class="team-name">Kevin Amadeus Rizqi</div>
                             <div class="team-id">004202500066</div>
                         </div>
-                    </div>
                     </div>
                 </div>
             </div>

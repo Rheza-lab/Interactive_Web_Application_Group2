@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import unquote_plus
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -97,12 +98,17 @@ PAGES = {
 }
 
 # Baca halaman awal dari URL query parameter (?page=...) jika ada
-if "page" not in st.session_state or st.session_state["page"] not in PAGES:
-    url_page = st.query_params.get("page")
+url_page_raw = st.query_params.get("page")
+url_page = unquote_plus(str(url_page_raw)).strip() if url_page_raw else None
+
+if "page_url_loaded" not in st.session_state:
     if url_page in PAGES:
         st.session_state["page"] = url_page
     else:
         st.session_state["page"] = "Overview"
+    st.session_state["page_url_loaded"] = True
+elif "page" not in st.session_state or st.session_state["page"] not in PAGES:
+    st.session_state["page"] = url_page if url_page in PAGES else "Overview"
 
 with st.container():
     # Desktop & Tablet: tambah 1 kolom di kanan untuk toggle EN / ID
@@ -177,7 +183,7 @@ with st.container():
             ):
                 set_lang(next_lang)
                 st.rerun()
-                    
+
 current_page = st.session_state["page"]
 components.html(
     """

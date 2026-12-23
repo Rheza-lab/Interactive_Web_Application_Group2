@@ -2,6 +2,7 @@ import random
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from utils.i18n import get_lang
 
 TOPICS = [
     "Vector Addition",
@@ -15,6 +16,53 @@ TOPICS = [
     "2D Transformation Matrix",
     "Matrix Determinant (2×2)",
 ]
+
+TOPIC_LABELS_ID = {
+    "Mixed Topics": "Campuran Semua Topik",
+    "Vector Addition": "Penjumlahan Vektor",
+    "Vector Subtraction": "Pengurangan Vektor",
+    "Scalar Multiplication": "Perkalian Skalar",
+    "Dot Product": "Perkalian Titik (Dot Product)",
+    "Vector Magnitude": "Magnitudo Vektor",
+    "Angle Between Two Vectors": "Sudut Antara Dua Vektor",
+    "Vector Projection": "Proyeksi Vektor",
+    "Cross Product (3D)": "Perkalian Silang (3D)",
+    "2D Transformation Matrix": "Matriks Transformasi 2D",
+    "Matrix Determinant (2×2)": "Determinan Matriks (2×2)",
+}
+
+DIFF_LABELS_ID = {
+    "Easy": "Mudah",
+    "Medium": "Sedang",
+    "Hard": "Sulit",
+}
+
+TRANSFORM_LABELS_ID = {
+    "Scaling (sx = 2, sy = 3)": "Skala (sx = 2, sy = 3)",
+    "Reflection across X-axis": "Refleksi terhadap sumbu-X",
+    "Reflection across Y-axis": "Refleksi terhadap sumbu-Y",
+    "Reflection through Origin": "Refleksi terhadap Titik Asal",
+    "Rotation 90° CCW": "Rotasi 90° berlawanan arah jarum jam (CCW)",
+    "Rotation 90° CW": "Rotasi 90° searah jarum jam (CW)",
+    "Horizontal Shear (k = 2)": "Geser Horizontal / Shear (k = 2)",
+    "Vertical Shear (k = 2)": "Geser Vertikal / Shear (k = 2)",
+}
+
+
+def _topic_label(topic: str, is_id: bool) -> str:
+    return TOPIC_LABELS_ID.get(topic, topic) if is_id else topic
+
+
+def _diff_label(diff: str, is_id: bool) -> str:
+    return DIFF_LABELS_ID.get(diff, diff) if is_id else diff
+
+
+def _get_prompt(q: dict, is_id: bool) -> str:
+    return q.get("prompt_id", q["prompt"]) if is_id else q["prompt"]
+
+
+def _get_hint(q: dict, is_id: bool) -> str:
+    return q.get("hint_id", q["hint"]) if is_id else q["hint"]
 
 
 def _rand_vec(dim: int, difficulty: str, non_zero: bool = False) -> np.ndarray:
@@ -43,9 +91,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "vector",
             "prompt": f"Compute the vector sum **A + B** ({dim}D):",
+            "prompt_id": f"Hitung penjumlahan vektor **A + B** ({dim}D):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans.tolist(),
             "hint": r"Add corresponding components: $(A_x + B_x, A_y + B_y, \dots)$.",
+            "hint_id": r"Jumlahkan komponen yang bersesuaian: $(A_x + B_x, A_y + B_y, \dots)$.",
             "explanation": (
                 rf"\mathbf{{A}} + \mathbf{{B}} = [{', '.join(f'{ai[i]} + {bi[i]}' for i in range(dim))}] "
                 rf"= {ansi}"
@@ -61,9 +111,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "vector",
             "prompt": f"Compute the vector difference **A − B** ({dim}D):",
+            "prompt_id": f"Hitung pengurangan vektor **A − B** ({dim}D):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans.tolist(),
             "hint": r"Subtract corresponding components: $(A_x - B_x, A_y - B_y, \dots)$.",
+            "hint_id": r"Kurangkan komponen yang bersesuaian: $(A_x - B_x, A_y - B_y, \dots)$.",
             "explanation": (
                 rf"\mathbf{{A}} - \mathbf{{B}} = [{', '.join(f'{ai[i]} - ({bi[i]})' for i in range(dim))}] "
                 rf"= {ansi}"
@@ -80,9 +132,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "vector",
             "prompt": f"Compute the scalar multiplication **k · A** ({dim}D):",
+            "prompt_id": f"Hitung perkalian skalar **k · A** ({dim}D):",
             "latex": rf"k = {k}, \quad \mathbf{{A}} = {ai}",
             "answer": ans.tolist(),
             "hint": r"Multiply every component of $\mathbf{A}$ by the scalar $k$.",
+            "hint_id": r"Kalikan setiap komponen $\mathbf{A}$ dengan skalar $k$.",
             "explanation": (
                 rf"{k} \cdot {ai} = [{', '.join(f'({k})({ai[i]})' for i in range(dim))}] = {ansi}"
             ),
@@ -98,9 +152,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "scalar",
             "prompt": f"Compute the **Dot Product (A · B)** ({dim}D):",
+            "prompt_id": f"Hitung **Perkalian Titik / Dot Product (A · B)** ({dim}D):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans,
             "hint": "Multiply each pair of corresponding components, then add all products together.",
+            "hint_id": "Kalikan setiap pasangan komponen yang bersesuaian, lalu jumlahkan semua hasilnya.",
             "explanation": rf"\mathbf{{A}} \cdot \mathbf{{B}} = {terms} = {ans:.2f}",
         }
 
@@ -115,9 +171,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "scalar",
             "prompt": f"Compute the magnitude **||A||** ({dim}D, round to 2 decimal places):",
+            "prompt_id": f"Hitung magnitudo **||A||** ({dim}D, bulatkan ke 2 angka desimal):",
             "latex": rf"\mathbf{{A}} = {ai}",
             "answer": ans,
             "hint": r"Use the Euclidean norm formula: $\|\mathbf{A}\| = \sqrt{A_x^2 + A_y^2 + \dots}$.",
+            "hint_id": r"Gunakan rumus norm Euclidean: $\|\mathbf{A}\| = \sqrt{A_x^2 + A_y^2 + \dots}$.",
             "explanation": (
                 rf"\|\mathbf{{A}}\| = \sqrt{{{sq_terms}}} = \sqrt{{{sq_sum}}} \approx {ans:.2f}"
             ),
@@ -135,9 +193,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "scalar",
             "prompt": f"Find the angle **θ** (in **degrees**, round to 2 decimals) between **A** and **B** ({dim}D):",
+            "prompt_id": f"Cari sudut **θ** (dalam **derajat**, bulatkan ke 2 desimal) antara **A** dan **B** ({dim}D):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans,
             "hint": r"Use $\cos\theta = \frac{\mathbf{A}\cdot\mathbf{B}}{\|\mathbf{A}\|\|\mathbf{B}\|}$, then take $\arccos$ in degrees.",
+            "hint_id": r"Gunakan $\cos\theta = \frac{\mathbf{A}\cdot\mathbf{B}}{\|\mathbf{A}\|\|\mathbf{B}\|}$, lalu hitung $\arccos$ dalam derajat.",
             "explanation": (
                 rf"\cos\theta = \frac{{{dot:.2f}}}{{({na:.2f})({nb:.2f})}} = {cos_t:.4f}"
                 rf" \implies \theta \approx {ans:.2f}^\circ"
@@ -158,9 +218,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": dim,
             "type": "vector",
             "prompt": f"Compute the projection **proj_B(A)** ({dim}D, round each component to 2 decimals):",
+            "prompt_id": f"Hitung proyeksi **proj_B(A)** ({dim}D, bulatkan tiap komponen ke 2 desimal):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans.tolist(),
             "hint": r"Use $\text{proj}_{\mathbf{B}}(\mathbf{A}) = \frac{\mathbf{A}\cdot\mathbf{B}}{\mathbf{B}\cdot\mathbf{B}}\mathbf{B}$.",
+            "hint_id": r"Gunakan $\text{proj}_{\mathbf{B}}(\mathbf{A}) = \frac{\mathbf{A}\cdot\mathbf{B}}{\mathbf{B}\cdot\mathbf{B}}\mathbf{B}$.",
             "explanation": (
                 rf"\text{{proj}}_{{\mathbf{{B}}}}(\mathbf{{A}}) = \frac{{{dot:.0f}}}{{{denom:.0f}}}{bi}"
                 rf" = {ans_round}"
@@ -179,10 +241,15 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": 3,
             "type": "vector",
             "prompt": "Compute the **Cross Product (A × B)** (3D):",
+            "prompt_id": "Hitung **Perkalian Silang / Cross Product (A × B)** (3D):",
             "latex": rf"\mathbf{{A}} = {ai}, \quad \mathbf{{B}} = {bi}",
             "answer": ans.tolist(),
             "hint": (
                 r"Use the $3\times 3$ determinant: "
+                r"$(A_y B_z - A_z B_y,\; A_z B_x - A_x B_z,\; A_x B_y - A_y B_x)$."
+            ),
+            "hint_id": (
+                r"Gunakan determinan $3\times 3$: "
                 r"$(A_y B_z - A_z B_y,\; A_z B_x - A_x B_z,\; A_x B_y - A_y B_x)$."
             ),
             "explanation": (
@@ -198,9 +265,11 @@ def _generate_question(topic: str, difficulty: str) -> dict:
             "dim": 2,
             "type": "scalar",
             "prompt": "Compute the determinant **det(M)** of the 2×2 matrix:",
+            "prompt_id": "Hitung determinan **det(M)** dari matriks 2×2 berikut:",
             "latex": rf"M = \begin{{bmatrix}} {m[0,0]} & {m[0,1]} \\ {m[1,0]} & {m[1,1]} \end{{bmatrix}}",
             "answer": ans,
             "hint": r"For $M = \begin{bmatrix}a & b\\c & d\end{bmatrix}$, $\det(M) = ad - bc$.",
+            "hint_id": r"Untuk $M = \begin{bmatrix}a & b\\c & d\end{bmatrix}$, $\det(M) = ad - bc$.",
             "explanation": (
                 rf"\det(M) = ({m[0,0]})({m[1,1]}) - ({m[0,1]})({m[1,0]}) = {ans:.0f}"
             ),
@@ -218,6 +287,7 @@ def _generate_question(topic: str, difficulty: str) -> dict:
         ("Vertical Shear (k = 2)", np.array([[1, 0], [2, 1]])),
     ]
     label, mat = random.choice(transform_choices)
+    label_id = TRANSFORM_LABELS_ID.get(label, label)
     p = _rand_vec(2, difficulty)
     ans = mat @ p
     pi = p.astype(int).tolist()
@@ -228,12 +298,14 @@ def _generate_question(topic: str, difficulty: str) -> dict:
         "dim": 2,
         "type": "vector",
         "prompt": f"Find the transformed point **P'** after **{label}**:",
+        "prompt_id": f"Tentukan titik hasil transformasi **P'** setelah **{label_id}**:",
         "latex": (
             rf"\mathbf{{P}} = \begin{{bmatrix}} {pi[0]} \\ {pi[1]} \end{{bmatrix}}, \quad "
             rf"M = \begin{{bmatrix}} {m00} & {m01} \\ {m10} & {m11} \end{{bmatrix}}"
         ),
         "answer": ans.tolist(),
         "hint": r"Multiply the transformation matrix $M$ by column vector $\mathbf{P}$ ($M\mathbf{P}$).",
+        "hint_id": r"Kalikan matriks transformasi $M$ dengan vektor kolom $\mathbf{P}$ ($M\mathbf{P}$).",
         "explanation": (
             rf"\mathbf{{P'}} = \begin{{bmatrix}} "
             rf"({m00})({pi[0]}) + ({m01})({pi[1]}) \\ "
@@ -261,7 +333,7 @@ def _init_state() -> None:
         "prac_questions": [],
         "prac_answers": {},
         "prac_current_idx": 0,
-        "prac_history": [],  # list of dicts: attempt, topic, difficulty, score, total, accuracy
+        "prac_history": [],
         "prac_last_recorded": False,
     }
     for k, v in defaults.items():
@@ -285,15 +357,14 @@ def _start_attempt() -> None:
         )
     )
 
-    # Simpan salinan permanen (tidak terikat widget) agar aman saat Retry Same Setup
     st.session_state["prac_cfg_topic"] = selected_topic
     st.session_state["prac_cfg_diff"] = difficulty
     st.session_state["prac_cfg_num_q"] = num_q
 
     questions = []
     for _ in range(num_q):
-        t = random.choice(TOPICS) if selected_topic == "Mixed Topics" else selected_topic
-        questions.append(_generate_question(t, difficulty))
+        topic = random.choice(TOPICS) if selected_topic == "Mixed Topics" else selected_topic
+        questions.append(_generate_question(topic, difficulty))
 
     st.session_state["prac_questions"] = questions
     st.session_state["prac_answers"] = {}
@@ -314,31 +385,41 @@ def _save_current_answer(idx: int, q: dict) -> None:
         st.session_state["prac_answers"][idx] = vals
 
 
-def _render_menu() -> None:
+def _render_menu(is_id: bool) -> None:
     with st.container(border=True):
-        st.subheader("Configure Your Practice Quiz")
+        st.subheader("Atur Kuis Latihan" if is_id else "Configure Your Practice Quiz")
         st.write(
-            "Choose a specific topic or practice with a random mix. "
-            "Your score, performance charts, hints, and step-by-step explanations "
-            "will be shown after you finish the attempt."
+            (
+                "Pilih topik tertentu atau latihan campuran acak. "
+                "Skor, grafik performa, petunjuk (hint), dan pembahasan langkah demi langkah "
+                "akan ditampilkan setelah kamu menyelesaikan kuis."
+            )
+            if is_id
+            else (
+                "Choose a specific topic or practice with a random mix. "
+                "Your score, performance charts, hints, and step-by-step explanations "
+                "will be shown after you finish the attempt."
+            )
         )
 
         col1, col2, col3 = st.columns([2, 1.2, 1.2])
         with col1:
             st.selectbox(
-                "Topic",
+                "Topik" if is_id else "Topic",
                 ["Mixed Topics"] + TOPICS,
+                format_func=lambda x: _topic_label(x, is_id),
                 key="prac_selected_topic",
             )
         with col2:
             st.selectbox(
-                "Difficulty",
+                "Tingkat Kesulitan" if is_id else "Difficulty",
                 ["Easy", "Medium", "Hard"],
+                format_func=lambda x: _diff_label(x, is_id),
                 key="prac_diff",
             )
         with col3:
             st.number_input(
-                "Number of Questions",
+                "Jumlah Soal" if is_id else "Number of Questions",
                 min_value=1,
                 max_value=100,
                 step=1,
@@ -346,17 +427,17 @@ def _render_menu() -> None:
             )
 
         st.button(
-            "Start Attempt",
+            "Mulai Kuis" if is_id else "Start Attempt",
             type="primary",
             use_container_width=True,
             on_click=_start_attempt,
         )
 
-    # Tampilkan tren riwayat attempt di menu jika sudah pernah mengerjakan kuis
     if st.session_state["prac_history"]:
         with st.container(border=True):
-            st.markdown("**Session Progress**")
+            st.markdown("**Progres Sesi**" if is_id else "**Session Progress**")
             hist = st.session_state["prac_history"]
+            acc_label = "Akurasi (%)" if is_id else "Accuracy (%)"
             fig = go.Figure()
             fig.add_trace(
                 go.Scatter(
@@ -365,36 +446,39 @@ def _render_menu() -> None:
                     mode="lines+markers",
                     line=dict(color="#0B57D0", width=3),
                     marker=dict(size=8),
-                    name="Accuracy (%)",
+                    name=acc_label,
                 )
             )
             fig.update_layout(
                 height=240,
                 margin=dict(l=20, r=20, t=20, b=30),
-                yaxis=dict(range=[0, 105], title="Accuracy (%)"),
-                xaxis=dict(title="Attempt"),
+                yaxis=dict(range=[0, 105], title=acc_label),
+                xaxis=dict(title="Percobaan" if is_id else "Attempt"),
                 paper_bgcolor="#FFFFFF",
                 plot_bgcolor="#F8FAFC",
             )
             st.plotly_chart(fig, use_container_width=True)
 
 
-def _render_quiz() -> None:
+def _render_quiz(is_id: bool) -> None:
     questions = st.session_state["prac_questions"]
     total = len(questions)
     idx = st.session_state["prac_current_idx"]
     q = questions[idx]
 
     top_l, top_r = st.columns([3, 1], vertical_alignment="center")
-    top_l.markdown(f"**Question {idx + 1} of {total}** · *{q['topic']}* ({st.session_state['prac_diff']})")
-    if top_r.button("Back to Menu", use_container_width=True):
+    q_label = f"Soal {idx + 1} dari {total}" if is_id else f"Question {idx + 1} of {total}"
+    top_l.markdown(
+        f"**{q_label}** · *{_topic_label(q['topic'], is_id)}* ({_diff_label(st.session_state['prac_diff'], is_id)})"
+    )
+    if top_r.button("Kembali ke Menu" if is_id else "Back to Menu", use_container_width=True):
         st.session_state["prac_stage"] = "menu"
         st.rerun()
 
     st.progress((idx + 1) / total)
 
     with st.container(border=True):
-        st.markdown(q["prompt"])
+        st.markdown(_get_prompt(q, is_id))
         st.latex(q["latex"])
 
         saved = st.session_state["prac_answers"].get(idx)
@@ -402,7 +486,7 @@ def _render_quiz() -> None:
         if q["type"] == "scalar":
             default_val = float(saved) if saved is not None else 0.0
             st.number_input(
-                "Your Answer",
+                "Jawabanmu" if is_id else "Your Answer",
                 value=default_val,
                 step=0.1,
                 format="%.2f",
@@ -413,54 +497,56 @@ def _render_quiz() -> None:
             labels = ["x", "y", "z"][: q["dim"]]
             for i in range(q["dim"]):
                 default_val = float(saved[i]) if saved is not None else 0.0
+                comp_label = f"Komponen {labels[i]}" if is_id else f"Component {labels[i]}"
                 cols[i].number_input(
-                    f"Component {labels[i]}",
+                    comp_label,
                     value=default_val,
                     step=1.0,
                     format="%.2f",
                     key=f"prac_ans_v_{idx}_{i}",
                 )
 
-        with st.expander("Show Hint"):
-            st.markdown(q["hint"])
+        with st.expander("Tampilkan Hint" if is_id else "Show Hint"):
+            st.markdown(_get_hint(q, is_id))
 
     nav_l, _, nav_r = st.columns([1, 2, 1])
     with nav_l:
         if idx > 0:
-            if st.button("← Previous", use_container_width=True):
+            if st.button("← Sebelumnya" if is_id else "← Previous", use_container_width=True):
                 _save_current_answer(idx, q)
                 st.session_state["prac_current_idx"] = idx - 1
                 st.rerun()
 
     with nav_r:
         if idx < total - 1:
-            if st.button("Next →", type="primary", use_container_width=True):
+            if st.button("Berikutnya →" if is_id else "Next →", type="primary", use_container_width=True):
                 _save_current_answer(idx, q)
                 st.session_state["prac_current_idx"] = idx + 1
                 st.rerun()
         else:
-            if st.button("Finish Attempt", type="primary", use_container_width=True):
+            if st.button("Selesai & Nilai" if is_id else "Finish Attempt", type="primary", use_container_width=True):
                 _save_current_answer(idx, q)
                 st.session_state["prac_stage"] = "results"
                 st.rerun()
 
 
-def _render_performance_graphs(questions: list, answers: dict) -> None:
+def _render_performance_graphs(questions: list, answers: dict, is_id: bool) -> None:
     topic_stats: dict[str, list[int]] = {}
     for i, q in enumerate(questions):
         t = q["topic"]
-        topic_stats.setdefault(t, [0, 0])  # [correct, total]
+        topic_stats.setdefault(t, [0, 0])
         topic_stats[t][1] += 1
         if _is_correct(q, answers.get(i)):
             topic_stats[t][0] += 1
 
-    topics_list = list(topic_stats.keys())
-    acc_list = [round((topic_stats[t][0] / topic_stats[t][1]) * 100, 1) for t in topics_list]
+    topics_list = [_topic_label(t, is_id) for t in topic_stats.keys()]
+    acc_list = [round((v[0] / v[1]) * 100, 1) for v in topic_stats.values()]
+    acc_label = "Akurasi (%)" if is_id else "Accuracy (%)"
 
     g1, g2 = st.columns(2, gap="medium")
     with g1:
         with st.container(border=True):
-            st.markdown("**Performance by Topic**")
+            st.markdown("**Performa per Topik**" if is_id else "**Performance by Topic**")
             bar_fig = go.Figure(
                 go.Bar(
                     x=topics_list,
@@ -473,7 +559,7 @@ def _render_performance_graphs(questions: list, answers: dict) -> None:
             bar_fig.update_layout(
                 height=280,
                 margin=dict(l=20, r=20, t=20, b=60),
-                yaxis=dict(range=[0, 115], title="Accuracy (%)"),
+                yaxis=dict(range=[0, 115], title=acc_label),
                 xaxis=dict(tickangle=-25),
                 paper_bgcolor="#FFFFFF",
                 plot_bgcolor="#F8FAFC",
@@ -482,7 +568,7 @@ def _render_performance_graphs(questions: list, answers: dict) -> None:
 
     with g2:
         with st.container(border=True):
-            st.markdown("**Accuracy Across Attempts**")
+            st.markdown("**Akurasi Antar Percobaan**" if is_id else "**Accuracy Across Attempts**")
             hist = st.session_state["prac_history"]
             line_fig = go.Figure(
                 go.Scatter(
@@ -498,15 +584,15 @@ def _render_performance_graphs(questions: list, answers: dict) -> None:
             line_fig.update_layout(
                 height=280,
                 margin=dict(l=20, r=20, t=20, b=40),
-                yaxis=dict(range=[0, 115], title="Accuracy (%)"),
-                xaxis=dict(title="Attempt"),
+                yaxis=dict(range=[0, 115], title=acc_label),
+                xaxis=dict(title="Percobaan" if is_id else "Attempt"),
                 paper_bgcolor="#FFFFFF",
                 plot_bgcolor="#F8FAFC",
             )
             st.plotly_chart(line_fig, use_container_width=True)
 
 
-def _render_results() -> None:
+def _render_results(is_id: bool) -> None:
     questions = st.session_state["prac_questions"]
     answers = st.session_state["prac_answers"]
     total = len(questions)
@@ -516,7 +602,6 @@ def _render_results() -> None:
     )
     accuracy = (correct_count / total) * 100 if total > 0 else 0.0
 
-    # Catat attempt sekali saja agar tidak dobel saat rerun
     if not st.session_state["prac_last_recorded"]:
         attempt_no = len(st.session_state["prac_history"]) + 1
         st.session_state["prac_history"].append(
@@ -532,36 +617,43 @@ def _render_results() -> None:
         st.session_state["prac_last_recorded"] = True
 
     with st.container(border=True):
-        st.subheader("Attempt Summary")
+        st.subheader("Ringkasan Hasil" if is_id else "Attempt Summary")
         m1, m2, m3 = st.columns(3)
-        m1.metric("Final Score", f"{correct_count} / {total}")
-        m2.metric("Accuracy", f"{accuracy:.0f}%")
-        m3.metric("Topic", st.session_state["prac_selected_topic"])
+        m1.metric("Skor Akhir" if is_id else "Final Score", f"{correct_count} / {total}")
+        m2.metric("Akurasi" if is_id else "Accuracy", f"{accuracy:.0f}%")
+        m3.metric(
+            "Topik" if is_id else "Topic",
+            _topic_label(st.session_state["prac_selected_topic"], is_id),
+        )
 
         btn_l, btn_r = st.columns(2)
         with btn_l:
             st.button(
-                "Retry Same Setup",
+                "Ulangi Pengaturan Sama" if is_id else "Retry Same Setup",
                 type="primary",
                 use_container_width=True,
                 on_click=_start_attempt,
             )
         with btn_r:
-            if st.button("Back to Menu", use_container_width=True):
+            if st.button("Kembali ke Menu" if is_id else "Back to Menu", use_container_width=True):
                 st.session_state["prac_stage"] = "menu"
                 st.rerun()
 
-    _render_performance_graphs(questions, answers)
+    _render_performance_graphs(questions, answers, is_id)
 
-    st.markdown("### Question Review & Explanations")
+    st.markdown("### Review Soal & Pembahasan" if is_id else "### Question Review & Explanations")
     for i, q in enumerate(questions):
         user_ans = answers.get(i)
         is_ok = _is_correct(q, user_ans)
-        badge = "Correct" if is_ok else "Incorrect"
+        badge = ("Benar" if is_ok else "Salah") if is_id else ("Correct" if is_ok else "Incorrect")
+        q_word = "Soal" if is_id else "Question"
 
         with st.container(border=True):
-            st.markdown(f"**Question {i + 1} · {q['topic']}** — :{'green' if is_ok else 'red'}[**{badge}**]")
-            st.markdown(q["prompt"])
+            st.markdown(
+                f"**{q_word} {i + 1} · {_topic_label(q['topic'], is_id)}** — "
+                f":{'green' if is_ok else 'red'}[**{badge}**]"
+            )
+            st.markdown(_get_prompt(q, is_id))
             st.latex(q["latex"])
 
             c_user, c_exp = st.columns(2)
@@ -570,28 +662,29 @@ def _render_results() -> None:
                     u_txt = f"{user_ans:.2f}" if user_ans is not None else "—"
                 else:
                     u_txt = str([round(v, 2) for v in user_ans]) if user_ans is not None else "—"
-                st.markdown(f"**Your Answer:** `{u_txt}`")
+                st.markdown(f"**{'Jawabanmu' if is_id else 'Your Answer'}:** `{u_txt}`")
             with c_exp:
                 if q["type"] == "scalar":
                     e_txt = f"{q['answer']:.2f}"
                 else:
                     e_txt = str([round(v, 2) for v in q["answer"]])
-                st.markdown(f"**Correct Answer:** `{e_txt}`")
+                st.markdown(f"**{'Jawaban Benar' if is_id else 'Correct Answer'}:** `{e_txt}`")
 
-            with st.expander("Explanation & Hint", expanded=not is_ok):
-                st.markdown(f"**Hint:** {q['hint']}")
-                st.markdown("**Step-by-step Solution:**")
+            with st.expander("Pembahasan & Hint" if is_id else "Explanation & Hint", expanded=not is_ok):
+                st.markdown(f"**Hint:** {_get_hint(q, is_id)}")
+                st.markdown(f"**{'Langkah Penyelesaian:' if is_id else 'Step-by-step Solution:'}**")
                 st.latex(q["explanation"])
 
 
 def render() -> None:
     _init_state()
-    st.title("Practice Mode")
+    is_id = get_lang() == "id"
+    st.title("Mode Latihan" if is_id else "Practice Mode")
 
     stage = st.session_state["prac_stage"]
     if stage == "menu":
-        _render_menu()
+        _render_menu(is_id)
     elif stage == "quiz":
-        _render_quiz()
+        _render_quiz(is_id)
     else:
-        _render_results()
+        _render_results(is_id)
